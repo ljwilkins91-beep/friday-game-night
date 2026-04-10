@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friday Game Night — Vote for Your Favorites!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f0f1a;
+    color: #e8e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .bg-glow {
+    position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 800px;
+    background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .container {
+    max-width: 900px; margin: 0 auto; padding: 40px 20px;
+    position: relative; z-index: 1;
+  }
+
+  header {
+    text-align: center; margin-bottom: 48px;
+  }
+
+  header h1 {
+    font-size: 2.4rem; font-weight: 800;
+    background: linear-gradient(135deg, #818cf8, #c084fc, #fb7185);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: #9898b0; font-size: 1.05rem; max-width: 520px; margin: 0 auto;
+  }
+
+  .voter-bar {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; margin-bottom: 36px; flex-wrap: wrap;
+  }
+
+  .voter-bar input {
+    background: #1a1a2e; border: 1px solid #2d2d4a; border-radius: 10px;
+    padding: 10px 16px; color: #e8e8f0; font-size: 0.95rem;
+    font-family: inherit; width: 220px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .voter-bar input:focus { border-color: #818cf8; }
+
+  .voter-bar .submit-btn {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none; border-radius: 10px; padding: 10px 24px;
+    color: white; font-weight: 600; font-size: 0.95rem;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.2s;
+    font-family: inherit;
+  }
+  .voter-bar .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(99,102,241,0.4); }
+  .voter-bar .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .tabs {
+    display: flex; gap: 6px; margin-bottom: 28px;
+    border-bottom: 1px solid #2d2d4a; padding-bottom: 0;
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 10px 18px; border-radius: 8px 8px 0 0;
+    background: transparent; border: none; color: #7878a0;
+    font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    transition: all 0.2s; font-family: inherit;
+    white-space: nowrap; border-bottom: 2px solid transparent;
+  }
+  .tab:hover { color: #b8b8d0; }
+  .tab.active {
+    color: #c084fc; border-bottom: 2px solid #c084fc; background: rgba(192,132,252,0.06);
+  }
+  .tab .count {
+    display: inline-block; background: rgba(192,132,252,0.15);
+    color: #c084fc; border-radius: 99px; padding: 1px 8px;
+    font-size: 0.75rem; margin-left: 6px;
+  }
+
+  .game-grid {
+    display: grid; gap: 14px;
+  }
+
+  .game-card {
+    background: #16162a; border: 1px solid #2d2d4a;
+    border-radius: 14px; padding: 20px 22px;
+    display: flex; align-items: flex-start; gap: 16px;
+    transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+    cursor: pointer; user-select: none;
+  }
+  .game-card:hover { border-color: #4a4a6a; transform: translateY(-1px); }
+  .game-card.voted {
+    border-color: #6366f1; background: rgba(99,102,241,0.06);
+    box-shadow: 0 0 20px rgba(99,102,241,0.1);
+  }
+
+  .vote-btn {
+    flex-shrink: 0; width: 44px; height: 44px;
+    border-radius: 12px; border: 2px solid #3d3d5a;
+    background: #1a1a2e; display: flex; align-items: center;
+    justify-content: center; transition: all 0.2s;
+    cursor: pointer; position: relative;
+  }
+  .vote-btn svg { width: 20px; height: 20px; color: #6868a0; transition: color 0.2s; }
+  .game-card.voted .vote-btn {
+    border-color: #6366f1; background: #6366f1;
+  }
+  .game-card.voted .vote-btn svg { color: white; }
+
+  .vote-count {
+    position: absolute; top: -8px; right: -8px;
+    background: #c084fc; color: white; font-size: 0.7rem;
+    font-weight: 700; width: 20px; height: 20px;
+    border-radius: 99px; display: flex; align-items: center;
+    justify-content: center;
+  }
+  .vote-count.zero { display: none; }
+
+  .game-info { flex: 1; }
+  .game-info h3 {
+    font-size: 1.05rem; font-weight: 700; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .game-info h3 .emoji { font-size: 1.2rem; }
+  .game-info .desc {
+    color: #8888a8; font-size: 0.88rem; line-height: 1.5;
+  }
+  .game-info .meta {
+    display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 0.72rem; font-weight: 600; padding: 3px 10px;
+    border-radius: 99px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .tag.competitive { background: rgba(251,113,133,0.12); color: #fb7185; }
+  .tag.silly { background: rgba(250,204,21,0.12); color: #facc15; }
+  .tag.coop { background: rgba(52,211,153,0.12); color: #34d399; }
+  .tag.creative { background: rgba(96,165,250,0.12); color: #60a5fa; }
+  .tag.time { background: rgba(148,148,180,0.08); color: #7878a0; }
+
+  .results-panel {
+    margin-top: 48px; background: #16162a; border: 1px solid #2d2d4a;
+    border-radius: 14px; padding: 28px; display: none;
+  }
+  .results-panel.visible { display: block; }
+  .results-panel h2 {
+    font-size: 1.3rem; font-weight: 700; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .result-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 12px;
+  }
+  .result-rank {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+    background: #1a1a2e; color: #7878a0;
+  }
+  .result-row:nth-child(1) .result-rank { background: linear-gradient(135deg,#facc15,#f59e0b); color: #1a1a2e; }
+  .result-row:nth-child(2) .result-rank { background: linear-gradient(135deg,#94a3b8,#64748b); color: #1a1a2e; }
+  .result-row:nth-child(3) .result-rank { background: linear-gradient(135deg,#c2855a,#a0714e); color: #1a1a2e; }
+
+  .result-name { flex: 1; font-weight: 600; font-size: 0.95rem; }
+  .result-bar-wrap {
+    width: 160px; height: 8px; background: #1a1a2e;
+    border-radius: 99px; overflow: hidden; flex-shrink: 0;
+  }
+  .result-bar {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #6366f1, #c084fc);
+    transition: width 0.5s ease;
+  }
+  .result-votes {
+    width: 50px; text-align: right; font-weight: 700;
+    color: #c084fc; font-size: 0.9rem;
+  }
+
+  .voters-list {
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid #2d2d4a;
+    color: #7878a0; font-size: 0.85rem;
+  }
+  .voters-list span { color: #b8b8d0; font-weight: 500; }
+
+  .empty-state {
+    text-align: center; padding: 40px; color: #5858780;
+  }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.8rem; }
+    .game-card { padding: 16px; }
+    .result-bar-wrap { width: 80px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="container">
+  <header>
+    <h1>Friday Game Night</h1>
+    <p>Vote for the mini-games you want in our end-of-week multiplayer sessions. Pick as many as you like!</p>
+  </header>
+
+  <div class="voter-bar">
+    <input type="text" id="voterName" placeholder="Your name..." maxlength="30" />
+    <button class="submit-btn" id="submitVotes" disabled>Submit My Votes</button>
+    <button class="submit-btn" id="resetBtn" style="background:linear-gradient(135deg,#4a4a6a,#3d3d5a); display:none;">Vote Again</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="game-grid" id="gameGrid"></div>
+
+  <div class="results-panel" id="resultsPanel">
+    <h2>📊 Live Results</h2>
+    <div id="resultsBody"></div>
+    <div class="voters-list" id="votersList"></div>
+  </div>
+</div>
+
+<script>
+const GAMES = [
+  // COMPETITIVE & FAST
+  { id: "trivia-blitz", name: "Trivia Blitz", emoji: "⚡", cat: "competitive",
+    desc: "Rapid-fire questions across random categories. First to buzz in scores — but wrong answers cost you points.",
+    time: "5 min", players: "2-6" },
+  { id: "word-race", name: "Word Race", emoji: "🔤", cat: "competitive",
+    desc: "Everyone gets the same jumbled letters. Race to form the longest valid word before time runs out.",
+    time: "3 min", players: "2-6" },
+  { id: "reaction-duel", name: "Reaction Duel", emoji: "🎯", cat: "competitive",
+    desc: "A shape appears on screen at a random moment — first to click it wins the round. Lightning reflexes only.",
+    time: "2 min", players: "2-6" },
+  { id: "territory-grab", name: "Territory Grab", emoji: "🗺️", cat: "competitive",
+    desc: "Grid-based land rush. Each turn you claim squares — surround opponents to steal theirs. Most territory wins.",
+    time: "5 min", players: "2-4" },
+  { id: "speed-math", name: "Speed Math", emoji: "🧮", cat: "competitive",
+    desc: "Mental math showdown. Equations flash on screen, fastest correct answer scores. Difficulty ramps up each round.",
+    time: "3 min", players: "2-6" },
+  { id: "color-memory", name: "Color Memory Clash", emoji: "🧠", cat: "competitive",
+    desc: "A sequence of colors flashes. Repeat it correctly. Each round adds one more color. Last player standing wins.",
+    time: "4 min", players: "2-6" },
+  { id: "stock-ticker", name: "Stock Ticker", emoji: "📈", cat: "competitive",
+    desc: "Fake stock market sim. Buy and sell meme stocks over 10 rapid rounds. Highest portfolio value wins.",
+    time: "5 min", players: "2-6" },
+  { id: "type-racer", name: "Type Racer", emoji: "⌨️", cat: "competitive",
+    desc: "A paragraph appears — race to type it fastest with the fewest errors. Cars on screen show everyone's progress.",
+    time: "3 min", players: "2-6" },
+
+  // SILLY & SOCIAL
+  { id: "caption-this", name: "Caption This", emoji: "💬", cat: "silly",
+    desc: "A weird AI-generated image appears. Everyone writes a caption. Anonymous vote on the funniest.",
+    time: "4 min", players: "3-6" },
+  { id: "hot-take", name: "Hot Take Roulette", emoji: "🌶️", cat: "silly",
+    desc: "A ridiculous debate prompt appears ('Is cereal a soup?'). Two random people argue 30 seconds each. Everyone votes.",
+    time: "3 min", players: "3-6" },
+  { id: "imposter-word", name: "Imposter Word", emoji: "🕵️", cat: "silly",
+    desc: "Everyone gets the same secret word except one person who gets a different one. Describe it vaguely — find the imposter.",
+    time: "4 min", players: "4-6" },
+  { id: "story-chain", name: "Story Chain", emoji: "📖", cat: "silly",
+    desc: "Write one sentence continuing a story, but you can only see the sentence before yours. Read the chaos at the end.",
+    time: "5 min", players: "3-6" },
+  { id: "emoji-movie", name: "Emoji Charades", emoji: "🎬", cat: "silly",
+    desc: "Describe a movie, song, or TV show using only emojis. Others race to guess it. Fastest guesser scores.",
+    time: "5 min", players: "3-6" },
+  { id: "wrong-answers", name: "Wrong Answers Only", emoji: "🤪", cat: "silly",
+    desc: "A real trivia question appears but you must give the funniest WRONG answer. Vote on the best bad answer.",
+    time: "4 min", players: "3-6" },
+  { id: "alibi", name: "Alibi", emoji: "🔍", cat: "silly",
+    desc: "Two players secretly agree on an alibi story. The group interrogates them separately. Can they keep the story straight?",
+    time: "5 min", players: "4-6" },
+  { id: "would-you-rather", name: "Would You Rather", emoji: "🤔", cat: "silly",
+    desc: "Vote on absurd dilemmas. Before the reveal, predict which side the majority picked. Mind-readers score double.",
+    time: "4 min", players: "2-6" },
+
+  // COOPERATIVE / TEAM
+  { id: "word-chain", name: "Word Chain", emoji: "🔗", cat: "coop",
+    desc: "Team challenge — 60 seconds to build the longest chain where each word starts with the last letter of the previous one.",
+    time: "2 min", players: "2-6" },
+  { id: "twenty-q", name: "20 Questions", emoji: "❓", cat: "coop",
+    desc: "One player thinks of something. The rest ask yes/no questions as a team. Solve it in under 20 questions.",
+    time: "5 min", players: "2-6" },
+  { id: "codebreaker", name: "Code Breaker", emoji: "🔐", cat: "coop",
+    desc: "Codenames-style — one clue giver gives a single word hint, team picks the right words from a grid. Clear the board together.",
+    time: "5 min", players: "3-6" },
+  { id: "bomb-defuse", name: "Bomb Defuser", emoji: "💣", cat: "coop",
+    desc: "One player sees the 'bomb' with wires and switches. Others have the manual. Communicate to defuse before time runs out.",
+    time: "5 min", players: "2-4" },
+  { id: "wavelength", name: "Wavelength", emoji: "📡", cat: "coop",
+    desc: "A spectrum between two extremes (e.g., 'Hot — Cold'). One player gives a clue, team guesses where the target falls on the dial.",
+    time: "4 min", players: "3-6" },
+  { id: "picture-telephone", name: "Gartic Phone", emoji: "📞", cat: "coop",
+    desc: "Write a prompt → someone draws it → someone guesses from the drawing → repeat. Hilarious when the message mutates.",
+    time: "6 min", players: "4-6" },
+
+  // CREATIVE
+  { id: "fake-artist", name: "Fake Artist", emoji: "🎨", cat: "creative",
+    desc: "Everyone draws on the same canvas following a secret prompt — except one person doesn't know it. Find the fake.",
+    time: "5 min", players: "4-6" },
+  { id: "pixel-art-battle", name: "Pixel Art Battle", emoji: "🖼️", cat: "creative",
+    desc: "Tiny 16x16 grid. A theme is given. 90 seconds to make pixel art. Vote on the best creation.",
+    time: "4 min", players: "2-6" },
+  { id: "song-mashup", name: "Sound Effects Story", emoji: "🎵", cat: "creative",
+    desc: "One player narrates a short story. Others provide real-time sound effects using a soundboard. Audience votes on best performance.",
+    time: "4 min", players: "3-6" },
+  { id: "invention-pitch", name: "Invention Pitch", emoji: "💡", cat: "creative",
+    desc: "Get two random objects (e.g., 'umbrella' + 'toaster'). You have 60 seconds to pitch your combined invention. Best pitch wins.",
+    time: "5 min", players: "2-6" },
+];
+
+const CATEGORIES = [
+  { key: "all", label: "All Games" },
+  { key: "competitive", label: "Competitive" },
+  { key: "silly", label: "Silly & Social" },
+  { key: "coop", label: "Cooperative" },
+  { key: "creative", label: "Creative" },
+];
+
+// State
+let currentTab = "all";
+let myVotes = new Set();
+let allVotes = {}; // stored in memory (simulates a server)
+let voterNames = [];
+let hasSubmitted = false;
+
+// Load persisted votes from memory-based store
+function loadVotes() {
+  try {
+    const stored = sessionStorage.getItem("fridayVotes");
+    if (stored) {
+      const data = JSON.parse(stored);
+      allVotes = data.votes || {};
+      voterNames = data.voters || [];
+    }
+  } catch(e) {}
+}
+
+function saveVotes() {
+  try {
+    sessionStorage.setItem("fridayVotes", JSON.stringify({ votes: allVotes, voters: voterNames }));
+  } catch(e) {}
+}
+
+// Render
+function renderTabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = CATEGORIES.map(c => {
+    const count = c.key === "all" ? GAMES.length : GAMES.filter(g => g.cat === c.key).length;
+    return `<button class="tab ${c.key === currentTab ? 'active' : ''}" data-cat="${c.key}">
+      ${c.label}<span class="count">${count}</span>
+    </button>`;
+  }).join("");
+
+  el.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentTab = btn.dataset.cat;
+      renderTabs();
+      renderGrid();
+    });
+  });
+}
+
+function renderGrid() {
+  const el = document.getElementById("gameGrid");
+  const filtered = currentTab === "all" ? GAMES : GAMES.filter(g => g.cat === currentTab);
+
+  el.innerHTML = filtered.map(g => {
+    const voted = myVotes.has(g.id);
+    const totalVotes = (allVotes[g.id] || 0) + (voted ? 1 : 0);
+    return `<div class="game-card ${voted ? 'voted' : ''}" data-id="${g.id}">
+      <div class="vote-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          ${voted ? '<polyline points="20 6 9 17 4 12"/>' : '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'}
+        </svg>
+        <span class="vote-count ${totalVotes === 0 ? 'zero' : ''}">${totalVotes}</span>
+      </div>
+      <div class="game-info">
+        <h3><span class="emoji">${g.emoji}</span> ${g.name}</h3>
+        <p class="desc">${g.desc}</p>
+        <div class="meta">
+          <span class="tag ${g.cat}">${g.cat === 'coop' ? 'co-op' : g.cat}</span>
+          <span class="tag time">⏱ ${g.time}</span>
+          <span class="tag time">👥 ${g.players}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  el.querySelectorAll(".game-card").forEach(card => {
+    card.addEventListener("click", () => {
+      if (hasSubmitted) return;
+      const id = card.dataset.id;
+      if (myVotes.has(id)) myVotes.delete(id);
+      else myVotes.add(id);
+      updateSubmitBtn();
+      renderGrid();
+    });
+  });
+}
+
+function updateSubmitBtn() {
+  const btn = document.getElementById("submitVotes");
+  const name = document.getElementById("voterName").value.trim();
+  btn.disabled = myVotes.size === 0 || !name;
+  btn.textContent = myVotes.size > 0 ? `Submit ${myVotes.size} Vote${myVotes.size > 1 ? 's' : ''}` : 'Submit My Votes';
+}
+
+function renderResults() {
+  const panel = document.getElementById("resultsPanel");
+  const body = document.getElementById("resultsBody");
+  const votersEl = document.getElementById("votersList");
+
+  // Combine allVotes with current session
+  const totals = {};
+  GAMES.forEach(g => { totals[g.id] = allVotes[g.id] || 0; });
+
+  const sorted = Object.entries(totals).filter(([,v]) => v > 0).sort((a,b) => b[1] - a[1]);
+  if (sorted.length === 0) { panel.classList.remove("visible"); return; }
+
+  panel.classList.add("visible");
+  const maxVotes = sorted[0][1];
+
+  body.innerHTML = sorted.map(([id, votes], i) => {
+    const game = GAMES.find(g => g.id === id);
+    const pct = maxVotes > 0 ? (votes / maxVotes) * 100 : 0;
+    return `<div class="result-row">
+      <div class="result-rank">${i + 1}</div>
+      <div class="result-name">${game.emoji} ${game.name}</div>
+      <div class="result-bar-wrap"><div class="result-bar" style="width:${pct}%"></div></div>
+      <div class="result-votes">${votes}</div>
+    </div>`;
+  }).join("");
+
+  votersEl.innerHTML = voterNames.length > 0
+    ? `Voters: <span>${voterNames.join(", ")}</span>`
+    : "";
+}
+
+// Events
+document.getElementById("voterName").addEventListener("input", updateSubmitBtn);
+
+document.getElementById("submitVotes").addEventListener("click", () => {
+  const name = document.getElementById("voterName").value.trim();
+  if (!name || myVotes.size === 0) return;
+
+  myVotes.forEach(id => {
+    allVotes[id] = (allVotes[id] || 0) + 1;
+  });
+  voterNames.push(name);
+  saveVotes();
+  hasSubmitted = true;
+
+  document.getElementById("submitVotes").style.display = "none";
+  document.getElementById("resetBtn").style.display = "inline-block";
+  document.getElementById("voterName").disabled = true;
+
+  renderGrid();
+  renderResults();
+  document.getElementById("resultsPanel").scrollIntoView({ behavior: "smooth" });
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  hasSubmitted = false;
+  myVotes.clear();
+  document.getElementById("submitVotes").style.display = "inline-block";
+  document.getElementById("resetBtn").style.display = "none";
+  document.getElementById("voterName").disabled = false;
+  document.getElementById("voterName").value = "";
+  updateSubmitBtn();
+  renderGrid();
+});
+
+// Init
+loadVotes();
+renderTabs();
+renderGrid();
+renderResults();
+</script>
+</body>
+</html>

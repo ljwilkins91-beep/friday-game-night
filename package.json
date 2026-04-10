@@ -1,0 +1,16 @@
+{
+  "name": "friday-game-night",
+  "version": "1.0.0",
+  "description": "Multiplayer mini-game platform for end-of-week team fun",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.4"
+  }
+}

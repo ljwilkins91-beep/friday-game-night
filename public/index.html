@@ -1,0 +1,3745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friday Game Night</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0f0f1a;
+            color: #e8e8f0;
+            line-height: 1.6;
+            overflow: hidden;
+        }
+
+        html, body, #app {
+            width: 100%;
+            height: 100vh;
+        }
+
+        #app {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== SCREENS ==================== */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        /* ==================== TYPOGRAPHY & SPACING ==================== */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #e8e8f0;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: #e8e8f0;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #8888a8;
+            margin-bottom: 0.5rem;
+        }
+
+        .text-primary {
+            color: #e8e8f0;
+        }
+
+        .text-secondary {
+            color: #8888a8;
+        }
+
+        .text-success {
+            color: #22c55e;
+        }
+
+        .text-error {
+            color: #ef4444;
+        }
+
+        .text-warning {
+            color: #f59e0b;
+        }
+
+        /* ==================== BUTTONS ==================== */
+        button, input[type="button"], input[type="submit"] {
+            font-family: inherit;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #16162a;
+            color: #e8e8f0;
+            border: 2px solid #2d2d4a;
+        }
+
+        .btn-secondary:hover {
+            background: #2d2d4a;
+            border-color: #6366f1;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+        }
+
+        .btn-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ==================== INPUTS ==================== */
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            background: #16162a;
+            border: 2px solid #2d2d4a;
+            color: #e8e8f0;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        input[type="text"]::placeholder,
+        input[type="number"]::placeholder,
+        textarea::placeholder {
+            color: #8888a8;
+        }
+
+        /* ==================== CARDS & CONTAINERS ==================== */
+        .card {
+            background: #16162a;
+            border: 1px solid #2d2d4a;
+            border-radius: 14px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: #6366f1;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.1);
+        }
+
+        .card-elevated {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .flex-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .flex-column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .gap-4 { gap: 16px; }
+        .gap-6 { gap: 24px; }
+        .gap-8 { gap: 32px; }
+
+        .w-full { width: 100%; }
+        .max-w-2xl { max-width: 40rem; }
+        .max-w-4xl { max-width: 56rem; }
+        .max-w-6xl { max-width: 72rem; }
+
+        /* ==================== NAVBAR & HEADER ==================== */
+        .navbar {
+            background: rgba(15, 15, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #2d2d4a;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .navbar-info {
+            display: flex;
+            gap: 16px;
+        }
+
+        .navbar-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .navbar-item-label {
+            font-size: 0.85rem;
+            color: #8888a8;
+            font-weight: 500;
+        }
+
+        .navbar-item-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e8e8f0;
+        }
+
+        /* ==================== LOBBY SCREEN ==================== */
+        .lobby-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .lobby-title {
+            text-align: center;
+        }
+
+        .lobby-forms {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            width: 100%;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #e8e8f0;
+            font-size: 0.95rem;
+        }
+
+        .form-divider {
+            text-align: center;
+            color: #8888a8;
+            font-weight: 600;
+            padding: 0 16px;
+            position: relative;
+        }
+
+        .form-divider::before,
+        .form-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #2d2d4a;
+        }
+
+        .form-divider::before {
+            left: 0;
+        }
+
+        .form-divider::after {
+            right: 0;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* ==================== WAITING ROOM / GAME PICKER ==================== */
+        .waiting-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .waiting-header {
+            text-align: center;
+        }
+
+        .room-code-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            background: #16162a;
+            border: 2px solid #2d2d4a;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .room-code-label {
+            font-size: 0.95rem;
+            color: #8888a8;
+            font-weight: 600;
+        }
+
+        .room-code-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn-copy {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .players-section {
+            background: #16162a;
+            border: 1px solid #2d2d4a;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 40px;
+        }
+
+        .players-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #e8e8f0;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .player-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid #2d2d4a;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-name {
+            font-weight: 700;
+            color: #e8e8f0;
+            font-size: 1.1rem;
+        }
+
+        .player-score {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .player-badge {
+            font-size: 0.85rem;
+            background: #2d2d4a;
+            color: #8888a8;
+            padding: 4px 12px;
+            border-radius: 99px;
+        }
+
+        .player-badge.host {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border: 2px solid #2d2d4a;
+            border-radius: 14px;
+            padding: 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .game-card:hover {
+            border-color: #6366f1;
+            transform: translateY(-4px);
+        }
+
+        .game-card:hover::before {
+            opacity: 0.15;
+        }
+
+        .game-emoji {
+            font-size: 3rem;
+        }
+
+        .game-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #e8e8f0;
+        }
+
+        .game-description {
+            font-size: 0.9rem;
+            color: #8888a8;
+            margin: 8px 0;
+        }
+
+        .game-card .btn {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* ==================== GAME SCREENS ==================== */
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .game-header {
+            text-align: center;
+        }
+
+        .game-timer {
+            font-size: 3rem;
+            font-weight: 800;
+            text-align: center;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 8px;
+            background: #2d2d4a;
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+
+        .timer-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            animation: timerFill linear forwards;
+        }
+
+        @keyframes timerFill {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+
+        /* Trivia */
+        .trivia-question {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e8e8f0;
+            text-align: center;
+            margin: 30px 0;
+            line-height: 1.4;
+        }
+
+        .trivia-counter {
+            font-size: 1rem;
+            color: #8888a8;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .option-btn {
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .option-btn:nth-child(1) {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.1));
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+
+        .option-btn:nth-child(2) {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+
+        .option-btn:nth-child(3) {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+
+        .option-btn:nth-child(4) {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(236, 72, 153, 0.1));
+            border-color: #ec4899;
+            color: #ec4899;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px currentColor;
+            opacity: 0.9;
+        }
+
+        .option-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background: #22c55e;
+            color: white;
+            border-color: #16a34a;
+        }
+
+        .option-btn.incorrect {
+            background: #ef4444;
+            color: white;
+            border-color: #dc2626;
+        }
+
+        /* Reaction */
+        .reaction-wait {
+            font-size: 4rem;
+            font-weight: 800;
+            animation: pulse 1s ease-in-out infinite;
+            margin: 40px 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .reaction-go {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .reaction-shape {
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            font-size: 6rem;
+            margin: 20px 0;
+            animation: scaleIn 0.3s ease-out;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .reaction-shape:hover {
+            transform: scale(1.05);
+        }
+
+        .reaction-shape:active {
+            transform: scale(0.95);
+        }
+
+        .false-start {
+            color: #ef4444;
+            font-size: 1.5rem;
+            font-weight: 800;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Color Memory */
+        .memory-colors {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .memory-btn {
+            aspect-ratio: 1;
+            border-radius: 14px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .memory-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .memory-btn:active {
+            transform: scale(0.95);
+        }
+
+        .memory-btn.eliminated {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .sequence-display {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #2d2d4a, #16162a);
+            border: 3px solid #6366f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 20px auto;
+        }
+
+        /* Imposter */
+        .imposter-reveal {
+            font-size: 3rem;
+            font-weight: 800;
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            border: 2px solid #6366f1;
+        }
+
+        .imposter-word {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #e8e8f0;
+            word-break: break-word;
+        }
+
+        .imposter-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #8888a8;
+            margin-bottom: 8px;
+        }
+
+        .imposter-you {
+            color: #ef4444;
+            font-weight: 800;
+        }
+
+        .clues-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .clue-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid #2d2d4a;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .clue-player {
+            font-size: 0.9rem;
+            color: #8888a8;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .clue-text {
+            font-size: 1.1rem;
+            color: #e8e8f0;
+            font-weight: 700;
+        }
+
+        .votes-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .vote-card {
+            background: #16162a;
+            border: 2px solid #2d2d4a;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .vote-card:hover {
+            border-color: #6366f1;
+            transform: translateY(-2px);
+        }
+
+        .vote-card.voted {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-color: #6366f1;
+        }
+
+        .vote-name {
+            font-weight: 700;
+            color: #e8e8f0;
+            margin-bottom: 8px;
+        }
+
+        /* Emoji Charades */
+        .emojis-display {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 30px 0;
+            min-height: 100px;
+            align-items: center;
+        }
+
+        .emoji-item {
+            font-size: 3rem;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .emoji-input {
+            font-size: 1.2rem;
+            padding: 16px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .guess-input {
+            font-size: 1.1rem;
+            padding: 16px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .actor-role {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 99px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        /* Fake Artist */
+        .canvas-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        #drawingCanvas {
+            border: 3px solid #6366f1;
+            border-radius: 14px;
+            background: white;
+            cursor: crosshair;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+            touch-action: none;
+        }
+
+        .canvas-toolbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .color-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .color-swatch.selected {
+            border-color: #e8e8f0;
+            box-shadow: 0 0 16px currentColor;
+        }
+
+        .player-turn-indicator {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            border: 2px solid #6366f1;
+            border-radius: 14px;
+            padding: 12px 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .turn-indicator-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        /* Pixel Art */
+        .pixel-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 2px;
+            background: #e8e8f0;
+            padding: 4px;
+            border-radius: 14px;
+            margin: 20px 0;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .pixel-cell {
+            aspect-ratio: 1;
+            border-radius: 2px;
+            cursor: pointer;
+            background: white;
+            border: 1px solid #ddd;
+            transition: all 0.1s ease;
+        }
+
+        .pixel-cell:hover {
+            border-color: #999;
+        }
+
+        .color-palette {
+            display: flex;
+            gap: 8px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .palette-color {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .palette-color:hover {
+            transform: scale(1.1);
+        }
+
+        .palette-color.selected {
+            border-color: #e8e8f0;
+            box-shadow: 0 0 16px rgba(232, 232, 240, 0.5);
+        }
+
+        .pixel-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .pixel-artwork {
+            background: #16162a;
+            border: 2px solid #2d2d4a;
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pixel-artwork:hover {
+            border-color: #6366f1;
+            transform: translateY(-4px);
+        }
+
+        .pixel-artwork.voted {
+            border-color: #22c55e;
+            box-shadow: 0 0 16px rgba(34, 197, 94, 0.3);
+        }
+
+        .mini-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 1px;
+            background: #2d2d4a;
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .mini-cell {
+            aspect-ratio: 1;
+            border-radius: 1px;
+        }
+
+        /* ==================== ACTION GAMES ==================== */
+        .action-game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .action-canvas {
+            background: #0a0a14;
+            border: 2px solid #2d2d4a;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.2);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .game-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+            padding: 12px 0;
+            color: #e8e8f0;
+            font-weight: 600;
+        }
+
+        .hud-timer {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hud-info {
+            text-align: center;
+            flex: 1;
+        }
+
+        .hud-info small {
+            color: #8888a8;
+            display: block;
+            font-size: 0.85rem;
+        }
+
+        .hud-controls {
+            background: #16162a;
+            border: 1px solid #2d2d4a;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            color: #8888a8;
+            text-align: center;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .eliminated-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #ef4444;
+            border-radius: 14px;
+            padding: 40px;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .eliminated-overlay.show {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .eliminated-overlay h2 {
+            color: #ef4444;
+            margin-bottom: 16px;
+        }
+
+        .eliminated-overlay p {
+            color: #8888a8;
+        }
+
+        /* Specific game styles */
+        .game-score-display {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid #2d2d4a;
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-size: 0.95rem;
+        }
+
+        .touch-controls {
+            display: none;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 12px;
+            background: #16162a;
+            border: 1px solid #2d2d4a;
+            border-radius: 10px;
+        }
+
+        .touch-btn {
+            flex: 1;
+            padding: 12px;
+            background: #2d2d4a;
+            border: 1px solid #3a3a5a;
+            border-radius: 8px;
+            color: #e8e8f0;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .touch-btn:active {
+            background: #6366f1;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .touch-controls {
+                display: flex;
+            }
+
+            .action-canvas {
+                max-width: 100%;
+                height: auto;
+            }
+        }
+
+        /* ==================== RESULTS SCREEN ==================== */
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .results-title {
+            text-align: center;
+        }
+
+        .scoreboard {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .score-row {
+            background: #16162a;
+            border: 1px solid #2d2d4a;
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .score-row:first-child {
+            border: 2px solid #f59e0b;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+        }
+
+        .score-rank {
+            font-size: 1.5rem;
+            font-weight: 800;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .score-rank.first {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-name {
+            flex: 1;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .score-details {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .score-badge {
+            font-size: 1.5rem;
+        }
+
+        .score-total {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .score-gained {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #22c55e;
+            padding: 4px 12px;
+            background: rgba(34, 197, 94, 0.1);
+            border-radius: 99px;
+            border: 1px solid #22c55e;
+        }
+
+        .score-gained.negative {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+        }
+
+        /* ==================== ANIMATIONS & TRANSITIONS ==================== */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 8px rgba(99, 102, 241, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 24px rgba(99, 102, 241, 0.6);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInScale 0.4s ease-out;
+        }
+
+        /* ==================== UTILITY ==================== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-4 { margin-top: 16px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mt-8 { margin-top: 32px; }
+        .mb-8 { margin-bottom: 32px; }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .games-grid {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .memory-colors {
+                max-width: 100%;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .navbar-right {
+                width: 100%;
+                justify-content: space-around;
+            }
+
+            .score-details {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .pixel-grid {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .screen {
+                padding: 20px 12px;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.95rem;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .game-emoji {
+                font-size: 2rem;
+            }
+
+            .game-name {
+                font-size: 1rem;
+            }
+
+            .trivia-question {
+                font-size: 1.3rem;
+            }
+
+            .reaction-shape {
+                width: 120px;
+                height: 120px;
+                font-size: 4rem;
+            }
+
+            .player-turn-indicator {
+                font-size: 0.9rem;
+            }
+
+            .mini-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- LOBBY SCREEN -->
+        <div id="lobbyScreen" class="screen active">
+            <div class="lobby-container">
+                <div class="lobby-title">
+                    <h1>🎮 Friday Game Night</h1>
+                    <p class="text-secondary">Join friends for epic mini-games</p>
+                </div>
+
+                <div class="lobby-forms">
+                    <form id="createRoomForm">
+                        <div class="form-group">
+                            <label for="createName">Your Name</label>
+                            <input type="text" id="createName" placeholder="Enter your name..." maxlength="20" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 16px;">Create Room</button>
+                    </form>
+
+                    <div class="form-divider">OR</div>
+
+                    <form id="joinRoomForm">
+                        <div class="form-group">
+                            <label for="joinCode">Room Code</label>
+                            <input type="text" id="joinCode" placeholder="e.g. ABC123" maxlength="6" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="joinName">Your Name</label>
+                            <input type="text" id="joinName" placeholder="Enter your name..." maxlength="20" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 16px;">Join Room</button>
+                    </form>
+                </div>
+
+                <div id="lobbyError" class="text-error" style="text-align: center; display: none;"></div>
+            </div>
+        </div>
+
+        <!-- WAITING ROOM / GAME PICKER SCREEN -->
+        <div id="waitingScreen" class="screen">
+            <div class="waiting-container">
+                <div class="waiting-header">
+                    <h2>🎯 Ready to Play?</h2>
+                </div>
+
+                <div class="room-code-display">
+                    <span class="room-code-label">Room Code:</span>
+                    <span id="displayRoomCode" class="room-code-value">-</span>
+                    <button id="copyCodeBtn" class="btn btn-secondary btn-copy">Copy</button>
+                </div>
+
+                <div class="players-section">
+                    <div class="players-title">Players</div>
+                    <div id="playersGrid" class="players-grid"></div>
+                </div>
+
+                <div>
+                    <h3 style="text-align: center; margin-bottom: 24px;">Pick a Game</h3>
+                    <div class="games-grid" id="gamesGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRIVIA BLITZ SCREEN -->
+        <div id="triviaScreen" class="screen">
+            <div class="game-container">
+                <div class="game-header">
+                    <h2>⚡ Trivia Blitz</h2>
+                </div>
+                <div class="trivia-counter" id="triviaCounter"></div>
+                <div class="timer-bar">
+                    <div id="triviaTimerBar" class="timer-bar-fill"></div>
+                </div>
+                <div class="trivia-question" id="triviaQuestion"></div>
+                <div class="options-grid" id="triviaOptions"></div>
+                <div id="triviaResult" style="text-align: center; display: none;">
+                    <p style="font-size: 1.2rem; margin: 16px 0;" id="triviaResultText"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- REACTION DUEL SCREEN -->
+        <div id="reactionScreen" class="screen">
+            <div class="game-container">
+                <div class="game-header">
+                    <h2>🎯 Reaction Duel</h2>
+                </div>
+                <div id="reactionContent">
+                    <div class="reaction-wait" id="reactionWait">WAIT...</div>
+                </div>
+                <div id="reactionFalseStart" class="false-start" style="display: none;">⚡ TOO EARLY!</div>
+            </div>
+        </div>
+
+        <!-- COLOR MEMORY CLASH SCREEN -->
+        <div id="memoryScreen" class="screen">
+            <div class="game-container">
+                <div class="game-header">
+                    <h2>🧠 Color Memory Clash</h2>
+                </div>
+                <div id="memoryRound" style="text-align: center; color: #8888a8; margin-bottom: 16px;"></div>
+                <div class="sequence-display" id="sequenceDisplay" style="display: none;"></div>
+                <div class="memory-colors" id="memoryColors"></div>
+                <div id="memoryEliminated" style="color: #ef4444; font-weight: 600; margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- IMPOSTER WORD SCREEN -->
+        <div id="imposterScreen" class="screen">
+            <div class="game-container">
+                <div class="game-header">
+                    <h2>🕵️ Imposter Word</h2>
+                </div>
+
+                <!-- WORD REVEAL PHASE -->
+                <div id="imposterWordPhase" style="display: none;">
+                    <div class="imposter-reveal">
+                        <div class="imposter-label">Your Word:</div>
+                        <div class="imposter-word" id="imposterWordDisplay"></div>
+                        <div id="imposterYouLabel" class="imposter-label imposter-you" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- CLUE INPUT PHASE -->
+                <div id="imposterClueInputPhase" style="display: none;">
+                    <p style="text-align: center; margin-bottom: 20px;">Give a single-word clue:</p>
+                    <div style="display: flex; gap: 12px; justify-content: center;">
+                        <input type="text" id="imposterClueInput" placeholder="One word..." maxlength="15" style="flex: 1; max-width: 300px;">
+                        <button id="imposterClueSendBtn" class="btn btn-primary">Send</button>
+                    </div>
+                </div>
+
+                <!-- CLUES DISPLAY PHASE -->
+                <div id="imposterCluesPhase" style="display: none;">
+                    <p style="text-align: center; margin-bottom: 20px; font-weight: 600;">Everyone's Clues:</p>
+                    <div class="clues-grid" id="imposterCluesList"></div>
+                </div>
+
+                <!-- DISCUSSION PHASE -->
+                <div id="imposterDiscussPhase" style="display: none;">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div class="game-timer" id="discussionTimer"></div>
+                        <p class="text-secondary">Discuss who the imposter is...</p>
+                    </div>
+                    <div class="timer-bar">
+                        <div id="discussionTimerBar" class="timer-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- VOTE PHASE -->
+                <div id="imposterVotePhase" style="display: none;">
+                    <p style="text-align: center; margin-bottom: 20px; font-weight: 600;">Who's the Imposter?</p>
+                    <div class="votes-display" id="imposterVotesList"></div>
+                </div>
+
+                <!-- RESULT PHASE -->
+                <div id="imposterResultPhase" style="display: none;">
+                    <div style="text-align: center;">
+                        <p style="font-size: 1.2rem; margin: 16px 0;" id="imposterResultText"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMOJI CHARADES SCREEN -->
+        <div id="charadesScreen" class="screen">
+            <div class="game-container">
+                <div class="game-header">
+                    <h2>🎬 Emoji Charades</h2>
+                </div>
+
+                <div id="charadesRoundDisplay" style="text-align: center; color: #8888a8; margin-bottom: 16px;"></div>
+                <div class="timer-bar">
+                    <div id="charadesTimerBar" class="timer-bar-fill"></div>
+                </div>
+
+                <!-- ACTOR VIEW -->
+                <div id="charadesActorView" style="display: none;">
+                    <span class="actor-role">You're Acting!</span>
+                    <div style="text-align: center; margin: 20px 0;">
+                        <p class="text-secondary">Convey this title with emojis only:</p>
+                        <h2 id="charadesTitle" style="margin-top: 16px;"></h2>
+                    </div>
+                    <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+                        <input type="text" id="charadesEmojiInput" placeholder="Type emojis..." style="flex: 1; max-width: 400px;">
+                        <button id="charadesEmojiSendBtn" class="btn btn-primary">Send</button>
+                    </div>
+                </div>
+
+                <!-- GUESSER VIEW -->
+                <div id="charadesGuesserView" style="display: none;">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <p class="text-secondary" id="charadesActorName"></p>
+                    </div>
+                    <div class="emojis-display" id="charadesEmojisDisplay"></div>
+                    <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+                        <input type="text" id="charadesGuessInput" placeholder="Your guess..." style="flex: 1; max-width: 400px;">
+                        <button id="charadesGuessSendBtn" class="btn btn-primary">Guess</button>
+                    </div>
+                </div>
+
+                <div id="charadesCorrectMsg" style="text-align: center; color: #22c55e; font-weight: 700; margin-top: 20px; display: none;"></div>
+            </div>
+        </div>
+
+        <!-- FAKE ARTIST SCREEN -->
+        <div id="fakeArtistScreen" class="screen">
+            <div class="game-container">
+                <div class="game-header">
+                    <h2>🎨 Fake Artist</h2>
+                </div>
+
+                <!-- DRAWING PHASE -->
+                <div id="fakeArtistDrawPhase" style="display: none;">
+                    <div class="player-turn-indicator" id="playerTurnIndicator">
+                        <div class="turn-indicator-color" id="playerTurnColor"></div>
+                        <span id="playerTurnName"></span>
+                    </div>
+                    <div class="timer-bar">
+                        <div id="fakeArtistTimerBar" class="timer-bar-fill"></div>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="drawingCanvas" width="400" height="400"></canvas>
+                        <div id="drawingToolbar" style="display: none;" class="canvas-toolbar">
+                            <button id="undoBtn" class="btn btn-secondary" style="padding: 8px 16px;">↶ Undo</button>
+                            <button id="clearBtn" class="btn btn-secondary" style="padding: 8px 16px;">✕ Clear</button>
+                            <div class="color-swatch selected" id="colorSwatch_black" style="background: black;" data-color="black"></div>
+                            <div class="color-swatch" id="colorSwatch_white" style="background: white; border: 3px solid #555;" data-color="white"></div>
+                            <div class="color-swatch" id="colorSwatch_red" style="background: #ef4444;" data-color="red"></div>
+                            <div class="color-swatch" id="colorSwatch_green" style="background: #22c55e;" data-color="green"></div>
+                            <div class="color-swatch" id="colorSwatch_blue" style="background: #3b82f6;" data-color="blue"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VOTE PHASE -->
+                <div id="fakeArtistVotePhase" style="display: none;">
+                    <p style="text-align: center; margin-bottom: 20px; font-weight: 600;">Who's the Fake Artist?</p>
+                    <div class="votes-display" id="fakeArtistVotesList"></div>
+                </div>
+
+                <!-- RESULT PHASE -->
+                <div id="fakeArtistResultPhase" style="display: none;">
+                    <div style="text-align: center;">
+                        <p style="font-size: 1.2rem; margin: 16px 0;" id="fakeArtistResultText"></p>
+                        <div style="margin-top: 20px;">
+                            <p class="text-secondary">Prompt was:</p>
+                            <h2 id="fakeArtistPrompt" style="color: #6366f1;"></h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GUESS PHASE (FAKE ARTIST ONLY) -->
+                <div id="fakeArtistGuessPhase" style="display: none;">
+                    <p style="text-align: center; margin-bottom: 20px; font-weight: 600;">Guess the Prompt!</p>
+                    <div style="display: flex; gap: 12px; justify-content: center;">
+                        <input type="text" id="fakeArtistGuessInput" placeholder="Your guess..." maxlength="30" style="flex: 1; max-width: 300px;">
+                        <button id="fakeArtistGuessSendBtn" class="btn btn-primary">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PIXEL ART BATTLE SCREEN -->
+        <div id="pixelScreen" class="screen">
+            <div class="game-container">
+                <div class="game-header">
+                    <h2>🖼️ Pixel Art Battle</h2>
+                </div>
+
+                <!-- CREATION PHASE -->
+                <div id="pixelCreatePhase" style="display: none;">
+                    <p style="text-align: center; color: #8888a8; margin-bottom: 12px; font-weight: 600;">Theme:</p>
+                    <h2 id="pixelTheme" style="text-align: center; color: #6366f1; margin-bottom: 24px;"></h2>
+
+                    <div class="timer-bar">
+                        <div id="pixelTimerBar" class="timer-bar-fill"></div>
+                    </div>
+
+                    <div class="color-palette" id="pixelPalette"></div>
+
+                    <div class="pixel-grid" id="pixelGrid"></div>
+
+                    <button id="pixelSubmitBtn" class="btn btn-primary" style="margin-top: 20px;">Submit Artwork</button>
+                </div>
+
+                <!-- GALLERY PHASE -->
+                <div id="pixelGalleryPhase" style="display: none;">
+                    <p style="text-align: center; margin-bottom: 20px; font-weight: 600;">Vote for your favorite!</p>
+                    <div class="pixel-gallery" id="pixelGallery"></div>
+                </div>
+
+                <!-- RESULTS PHASE -->
+                <div id="pixelResultsPhase" style="display: none;">
+                    <div style="text-align: center;">
+                        <p style="font-size: 1.2rem; margin: 16px 0;" id="pixelResultsText"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SNAKE ARENA SCREEN -->
+        <div id="snakeScreen" class="screen">
+            <div class="action-game-container">
+                <div class="game-header">
+                    <h2>🐍 Snake Arena</h2>
+                </div>
+                <div class="game-hud">
+                    <div class="hud-timer" id="snakeTimer">60.0</div>
+                    <div class="hud-info">
+                        <small>Alive</small>
+                        <div id="snakeAliveCount">6</div>
+                    </div>
+                </div>
+                <canvas id="snakeCanvas" class="action-canvas" width="600" height="600"></canvas>
+                <div class="hud-controls">Use arrow keys or WASD to move • Eat food, grow, survive!</div>
+                <div class="eliminated-overlay" id="snakeEliminated">
+                    <h2>Game Over!</h2>
+                    <p id="snakeDeathMsg">You were eliminated.</p>
+                    <p>Spectating...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MINI RACERS SCREEN -->
+        <div id="racersScreen" class="screen">
+            <div class="action-game-container">
+                <div class="game-header">
+                    <h2>🏎️ Mini Racers</h2>
+                </div>
+                <div class="game-hud">
+                    <div class="hud-timer" id="racersTimer">60.0</div>
+                    <div class="hud-info">
+                        <small>Your Position</small>
+                        <div id="racersPosition">-</div>
+                    </div>
+                </div>
+                <canvas id="racersCanvas" class="action-canvas" width="600" height="600"></canvas>
+                <div class="hud-controls">Arrow keys or WASD to steer • ↑ to accelerate • First across the line wins!</div>
+            </div>
+        </div>
+
+        <!-- BUMPER ROYALE SCREEN -->
+        <div id="bumperScreen" class="screen">
+            <div class="action-game-container">
+                <div class="game-header">
+                    <h2>💥 Bumper Royale</h2>
+                </div>
+                <div class="game-hud">
+                    <div class="hud-timer" id="bumperTimer">60.0</div>
+                    <div class="hud-info">
+                        <small>Survivors</small>
+                        <div id="bumperSurvivors">6</div>
+                    </div>
+                </div>
+                <canvas id="bumperCanvas" class="action-canvas" width="600" height="600"></canvas>
+                <div class="hud-controls">WASD or arrows to move • SPACE to dash • Push others off the shrinking arena!</div>
+                <div class="eliminated-overlay" id="bumperEliminated">
+                    <h2>Eliminated!</h2>
+                    <p id="bumperDeathMsg">You've been knocked out.</p>
+                    <p>Spectating...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ASTEROID DODGE SCREEN -->
+        <div id="asteroidScreen" class="screen">
+            <div class="action-game-container">
+                <div class="game-header">
+                    <h2>🪨 Asteroid Dodge</h2>
+                </div>
+                <div class="game-hud">
+                    <div class="hud-timer" id="asteroidTimer">60.0</div>
+                    <div class="hud-info">
+                        <small>Survivors</small>
+                        <div id="asteroidSurvivors">6</div>
+                    </div>
+                </div>
+                <canvas id="asteroidCanvas" class="action-canvas" width="600" height="600"></canvas>
+                <div class="hud-controls">← → or A/D to move • Dodge the falling rocks!</div>
+                <div class="eliminated-overlay" id="asteroidEliminated">
+                    <h2>Hit!</h2>
+                    <p id="asteroidDeathMsg">You were hit by an asteroid.</p>
+                    <p>Spectating...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TERRITORY WAR SCREEN -->
+        <div id="territoryScreen" class="screen">
+            <div class="action-game-container">
+                <div class="game-header">
+                    <h2>⬛ Territory War</h2>
+                </div>
+                <div class="game-hud">
+                    <div class="hud-timer" id="territoryTimer">60.0</div>
+                    <div class="hud-info">
+                        <small>Your Cells</small>
+                        <div id="territoryCells">0</div>
+                    </div>
+                </div>
+                <canvas id="territoryCanvas" class="action-canvas" width="600" height="600"></canvas>
+                <div class="hud-controls">WASD or arrows to move • Paint the most squares to win!</div>
+                <div id="territoryScoreboard" class="game-score-display" style="margin-top: 12px; display: none;"></div>
+            </div>
+        </div>
+
+        <!-- ICE BREAKER SCREEN -->
+        <div id="iceScreen" class="screen">
+            <div class="action-game-container">
+                <div class="game-header">
+                    <h2>🧊 Ice Breaker</h2>
+                </div>
+                <div class="game-hud">
+                    <div class="hud-timer" id="iceTimer">60.0</div>
+                    <div class="hud-info">
+                        <small>Survivors</small>
+                        <div id="iceSurvivors">6</div>
+                    </div>
+                </div>
+                <canvas id="iceCanvas" class="action-canvas" width="600" height="600"></canvas>
+                <div class="hud-controls">WASD or arrows to move • Don't fall through the ice!</div>
+                <div class="eliminated-overlay" id="iceEliminated">
+                    <h2>You Fell!</h2>
+                    <p id="iceDeathMsg">You fell through the ice.</p>
+                    <p>Spectating...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS SCREEN -->
+        <div id="resultsScreen" class="screen">
+            <div class="results-container">
+                <div class="results-title">
+                    <h2>🏆 Game Over!</h2>
+                    <p class="text-secondary">Final Scores</p>
+                </div>
+
+                <div class="scoreboard" id="scoreboardList"></div>
+
+                <div style="text-align: center;">
+                    <button id="nextGameBtn" class="btn btn-primary">🎮 Pick Next Game</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // ==================== STATE ==================== //
+        const state = {
+            socket: null,
+            socketId: null,
+            playerName: null,
+            roomCode: null,
+            isHost: false,
+            players: [],
+            currentScreen: 'lobbyScreen',
+            cumulativeScores: {},
+            gameScores: {},
+            gameType: null,
+
+            // Trivia
+            triviaQuestionNum: 0,
+            triviaTotal: 0,
+            triviaTimeLimit: 0,
+            triviaStartTime: 0,
+            triviaAnswered: false,
+
+            // Reaction
+            reactionStarted: false,
+            reactionFalseStart: false,
+
+            // Memory
+            memorySequence: [],
+            memoryPlayerInput: [],
+            memoryRound: 0,
+            memoryEliminated: [],
+
+            // Imposter
+            imposterWord: null,
+            imposterIsMe: false,
+            imposterRound: 0,
+            imposterTotal: 0,
+            imposterClues: [],
+            imposterVoted: null,
+
+            // Charades
+            charadesRound: 0,
+            charadesTotal: 0,
+            charadesActorId: null,
+            charadesTitle: null,
+            charadesEmojis: [],
+            charadesVotedFor: null,
+
+            // Fake Artist
+            fakeArtistPrompt: null,
+            fakeArtistPlayerOrder: [],
+            fakeArtistRounds: 0,
+            fakeArtistCurrentTurn: null,
+            fakeArtistStrokes: [],
+            fakeArtistVoted: null,
+            drawingHistory: [],
+            currentColor: 'black',
+            isDrawing: false,
+            lastX: 0,
+            lastY: 0,
+
+            // Pixel
+            pixelTheme: null,
+            pixelTimeLimit: 0,
+            pixelGrid: Array(16 * 16).fill(null),
+            pixelSubmitted: false,
+            pixelVoted: null,
+            selectedColor: '#000000',
+
+            // Action Games
+            actionGameState: null,
+            actionGameLocalId: null,
+            actionGameAlive: true,
+            actionGameAnimFrame: null,
+            gameStartTime: 0,
+            gameTimeLeft: 0,
+            keys: {},
+            lastDirectionSent: null,
+            lastInputTime: 0
+        };
+
+        // ==================== UTILITIES ==================== //
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            state.currentScreen = screenId;
+        }
+
+        function formatTime(seconds) {
+            return Math.max(0, seconds).toFixed(1);
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function updatePlayersList() {
+            const grid = document.getElementById('playersGrid');
+            grid.innerHTML = '';
+            state.players.forEach(player => {
+                const card = document.createElement('div');
+                card.className = 'player-card animate-in';
+                const score = state.cumulativeScores[player.id] || 0;
+                card.innerHTML = `
+                    <div class="player-name">${player.name}</div>
+                    <div class="player-score">${score}</div>
+                    ${state.isHost && player.id === state.socketId ? `<div class="player-badge host">HOST</div>` : ''}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updateGamesGrid() {
+            const grid = document.getElementById('gamesGrid');
+            grid.innerHTML = '';
+            const games = [
+                { emoji: '⚡', name: 'Trivia Blitz', desc: 'Race to answer first!', type: 'trivia' },
+                { emoji: '🎯', name: 'Reaction Duel', desc: 'Fastest click wins!', type: 'reaction' },
+                { emoji: '🧠', name: 'Color Memory', desc: 'Remember the sequence!', type: 'memory' },
+                { emoji: '🕵️', name: 'Imposter Word', desc: 'Find the odd one out!', type: 'imposter' },
+                { emoji: '🎬', name: 'Emoji Charades', desc: 'Act with emojis only!', type: 'charades' },
+                { emoji: '🎨', name: 'Fake Artist', desc: 'One player doesn\'t know!', type: 'fakeartist' },
+                { emoji: '🖼️', name: 'Pixel Art Battle', desc: 'Create tiny masterpieces!', type: 'pixel' },
+                { emoji: '🐍', name: 'Snake Arena', desc: 'Eat, grow, survive!', type: 'snake' },
+                { emoji: '🏎️', name: 'Mini Racers', desc: 'First across the finish line!', type: 'racers' },
+                { emoji: '💥', name: 'Bumper Royale', desc: 'Push others off the arena!', type: 'bumper' },
+                { emoji: '🪨', name: 'Asteroid Dodge', desc: 'Dodge the falling rocks!', type: 'asteroid' },
+                { emoji: '⬛', name: 'Territory War', desc: 'Paint the most squares!', type: 'territory' },
+                { emoji: '🧊', name: 'Ice Breaker', desc: 'Don\'t fall through!', type: 'ice' }
+            ];
+
+            games.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card animate-in';
+                card.innerHTML = `
+                    <div class="game-emoji">${game.emoji}</div>
+                    <div class="game-name">${game.name}</div>
+                    <div class="game-description">${game.desc}</div>
+                    ${state.isHost ? `<button class="btn btn-primary btn-block" data-game="${game.type}">Start</button>` : ''}
+                `;
+                if (state.isHost) {
+                    card.querySelector('button').addEventListener('click', () => {
+                        state.socket.emit('startGame', { gameType: game.type });
+                    });
+                }
+                grid.appendChild(card);
+            });
+        }
+
+        function animateTimer(elementId, timerId, duration, onComplete) {
+            const element = document.getElementById(elementId);
+            const timerElement = document.getElementById(timerId);
+            const startTime = Date.now();
+
+            const updateTimer = () => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                const remaining = Math.max(0, duration - elapsed);
+                if (timerElement) timerElement.textContent = formatTime(remaining);
+
+                if (remaining <= 0) {
+                    if (onComplete) onComplete();
+                    return;
+                }
+                requestAnimationFrame(updateTimer);
+            };
+            updateTimer();
+        }
+
+        function setTimerBar(barId, duration, startImmediately = true) {
+            const bar = document.getElementById(barId);
+            if (bar) {
+                bar.style.animation = 'none';
+                bar.offsetHeight; // Trigger reflow
+                bar.style.animation = `timerFill ${duration}s linear forwards`;
+            }
+        }
+
+        // ==================== SOCKET.IO EVENTS ==================== //
+        function initSocket() {
+            state.socket = io();
+
+            state.socket.on('connect', () => {
+                state.socketId = state.socket.id;
+            });
+
+            state.socket.on('roomCreated', (data) => {
+                state.roomCode = data.roomCode;
+                state.isHost = state.socketId === data.hostId;
+                state.players = data.players;
+                state.cumulativeScores = {};
+                state.players.forEach(p => state.cumulativeScores[p.id] = 0);
+                document.getElementById('displayRoomCode').textContent = state.roomCode;
+                updatePlayersList();
+                showScreen('waitingScreen');
+            });
+
+            state.socket.on('roomUpdate', (data) => {
+                state.players = data.players;
+                state.isHost = state.socketId === data.hostId;
+                updatePlayersList();
+            });
+
+            state.socket.on('gameStarted', (data) => {
+                state.gameType = data.gameType;
+                state.gameScores = {};
+
+                switch (data.gameType) {
+                    case 'trivia':
+                        showScreen('triviaScreen');
+                        break;
+                    case 'reaction':
+                        showScreen('reactionScreen');
+                        state.reactionStarted = false;
+                        state.reactionFalseStart = false;
+                        document.getElementById('reactionContent').innerHTML = '<div class="reaction-wait" id="reactionWait">WAIT...</div>';
+                        break;
+                    case 'memory':
+                        showScreen('memoryScreen');
+                        state.memoryPlayerInput = [];
+                        state.memoryEliminated = [];
+                        break;
+                    case 'imposter':
+                        showScreen('imposterScreen');
+                        break;
+                    case 'charades':
+                        showScreen('charadesScreen');
+                        state.charadesEmojis = [];
+                        document.getElementById('charadesEmojisDisplay').innerHTML = '';
+                        break;
+                    case 'fakeartist':
+                        showScreen('fakeArtistScreen');
+                        state.fakeArtistStrokes = [];
+                        break;
+                    case 'pixel':
+                        showScreen('pixelScreen');
+                        state.pixelGrid = Array(16 * 16).fill(null);
+                        state.pixelSubmitted = false;
+                        state.pixelVoted = null;
+                        break;
+                    case 'snake':
+                        showScreen('snakeScreen');
+                        startSnakeGame();
+                        break;
+                    case 'racers':
+                        showScreen('racersScreen');
+                        startRacersGame();
+                        break;
+                    case 'bumper':
+                        showScreen('bumperScreen');
+                        startBumperGame();
+                        break;
+                    case 'asteroid':
+                        showScreen('asteroidScreen');
+                        startAsteroidGame();
+                        break;
+                    case 'territory':
+                        showScreen('territoryScreen');
+                        startTerritoryGame();
+                        break;
+                    case 'ice':
+                        showScreen('iceScreen');
+                        startIceGame();
+                        break;
+                }
+            });
+
+            state.socket.on('gameEnd', (data) => {
+                cleanupActionGame();
+                data.scores.forEach(s => {
+                    state.gameScores[s.id] = s;
+                    state.cumulativeScores[s.id] = (state.cumulativeScores[s.id] || 0) + (s.gained || 0);
+                });
+                showResults(data.scores);
+            });
+
+            state.socket.on('error', (data) => {
+                if (state.currentScreen === 'lobbyScreen') {
+                    document.getElementById('lobbyError').textContent = data.message;
+                    document.getElementById('lobbyError').style.display = 'block';
+                }
+            });
+
+            // ==================== TRIVIA EVENTS ==================== //
+            state.socket.on('triviaQuestion', (data) => {
+                state.triviaQuestionNum = data.questionNum;
+                state.triviaTotal = data.total;
+                state.triviaTimeLimit = data.timeLimit;
+                state.triviaAnswered = false;
+                state.triviaStartTime = Date.now();
+
+                document.getElementById('triviaCounter').textContent = `Question ${data.questionNum + 1} of ${data.total}`;
+                document.getElementById('triviaQuestion').textContent = data.question;
+                document.getElementById('triviaResult').style.display = 'none';
+
+                const optionsDiv = document.getElementById('triviaOptions');
+                optionsDiv.innerHTML = '';
+                data.options.forEach((option, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = option;
+                    btn.onclick = () => {
+                        if (!state.triviaAnswered) {
+                            state.triviaAnswered = true;
+                            state.socket.emit('triviaAnswer', { optionIndex: idx });
+                            Array.from(optionsDiv.children).forEach(b => b.disabled = true);
+                        }
+                    };
+                    optionsDiv.appendChild(btn);
+                });
+
+                setTimerBar('triviaTimerBar', data.timeLimit);
+            });
+
+            state.socket.on('triviaResult', (data) => {
+                const optionsDiv = document.getElementById('triviaOptions');
+                Array.from(optionsDiv.children).forEach((btn, idx) => {
+                    btn.classList.remove('correct', 'incorrect');
+                    if (idx === data.correctIndex) btn.classList.add('correct');
+                    else if (btn.classList.contains('selected')) btn.classList.add('incorrect');
+                });
+
+                const scorersText = data.scorers.map(s => state.players.find(p => p.id === s)?.name || 'Unknown').join(', ');
+                document.getElementById('triviaResultText').textContent = scorersText ? `✓ ${scorersText} scored!` : 'No one answered!';
+                document.getElementById('triviaResult').style.display = 'block';
+            });
+
+            // ==================== REACTION EVENTS ==================== //
+            state.socket.on('reactionReady', (data) => {
+                state.reactionStarted = false;
+                state.reactionFalseStart = false;
+                document.getElementById('reactionContent').innerHTML = '<div class="reaction-wait" id="reactionWait">WAIT...</div>';
+                document.getElementById('reactionFalseStart').style.display = 'none';
+            });
+
+            state.socket.on('reactionGo', (data) => {
+                state.reactionStarted = true;
+                const colors = { 'red': '#ef4444', 'blue': '#3b82f6', 'green': '#22c55e', 'yellow': '#f59e0b' };
+                const shapes = { 'circle': '●', 'square': '■', 'triangle': '▲' };
+                const bgColor = colors[data.color] || '#6366f1';
+                const shape = shapes[data.shape] || '●';
+
+                document.getElementById('reactionContent').innerHTML = `
+                    <div class="reaction-go">GO!</div>
+                    <div class="reaction-shape" style="background: ${bgColor}; color: white;" id="reactionShape">${shape}</div>
+                `;
+
+                document.getElementById('reactionShape').onclick = () => {
+                    if (state.reactionStarted && !state.reactionFalseStart) {
+                        state.reactionStarted = false;
+                        state.socket.emit('reactionClick', {});
+                    }
+                };
+            });
+
+            state.socket.on('reactionResult', (data) => {
+                const winner = state.players.find(p => p.id === data.winner)?.name || 'Unknown';
+                document.getElementById('reactionContent').innerHTML = `
+                    <div style="text-align: center;">
+                        <h2 style="color: #22c55e; margin-bottom: 20px;">⚡ ${winner} wins!</h2>
+                        <p class="text-secondary">Reaction time: ${data.winner}</p>
+                    </div>
+                `;
+            });
+
+            // ==================== MEMORY EVENTS ==================== //
+            state.socket.on('memorySequence', (data) => {
+                state.memorySequence = data.colors;
+                state.memoryRound = data.round;
+                state.memoryEliminated = data.eliminated;
+                state.memoryPlayerInput = [];
+
+                document.getElementById('memoryRound').textContent = `Round ${data.round}`;
+
+                const colors = {
+                    'red': '#ef4444', 'blue': '#3b82f6', 'green': '#22c55e',
+                    'yellow': '#f59e0b', 'purple': '#8b5cf6', 'pink': '#ec4899'
+                };
+
+                const colorsDiv = document.getElementById('memoryColors');
+                colorsDiv.innerHTML = '';
+                ['red', 'blue', 'green', 'yellow', 'purple', 'pink'].forEach(colorName => {
+                    const btn = document.createElement('div');
+                    btn.className = 'memory-btn';
+                    btn.style.background = colors[colorName];
+                    if (data.eliminated.includes(colorName)) btn.classList.add('eliminated');
+                    btn.onclick = () => {
+                        if (!data.eliminated.includes(colorName) && state.memoryPlayerInput.length < data.colors.length) {
+                            state.memoryPlayerInput.push(colorName);
+                            btn.style.opacity = '0.5';
+                            if (state.memoryPlayerInput.length === data.colors.length) {
+                                state.socket.emit('memoryInput', { colors: state.memoryPlayerInput });
+                                setTimeout(() => colorsDiv.querySelectorAll('.memory-btn').forEach(b => b.style.opacity = '1'), 500);
+                            }
+                        }
+                    };
+                    colorsDiv.appendChild(btn);
+                });
+
+                if (data.eliminated.length > 0) {
+                    const eliminated = data.eliminated.map(e => state.players.find(p => p.id === e)?.name || 'Unknown').join(', ');
+                    document.getElementById('memoryEliminated').textContent = `Eliminated: ${eliminated}`;
+                }
+            });
+
+            state.socket.on('memoryResult', (data) => {
+                document.getElementById('memoryEliminated').textContent = data.correct ? '✓ Correct!' : '✗ Wrong!';
+            });
+
+            // ==================== IMPOSTER EVENTS ==================== //
+            state.socket.on('imposterAssign', (data) => {
+                state.imposterWord = data.word;
+                state.imposterIsMe = data.isImposter;
+                state.imposterRound = data.round;
+                state.imposterTotal = data.total;
+
+                document.getElementById('imposterWordPhase').style.display = 'block';
+                document.getElementById('imposterClueInputPhase').style.display = 'none';
+                document.getElementById('imposterCluesPhase').style.display = 'none';
+                document.getElementById('imposterDiscussPhase').style.display = 'none';
+                document.getElementById('imposterVotePhase').style.display = 'none';
+                document.getElementById('imposterResultPhase').style.display = 'none';
+
+                document.getElementById('imposterWordDisplay').textContent = data.word;
+                document.getElementById('imposterYouLabel').style.display = data.isImposter ? 'block' : 'none';
+                document.getElementById('imposterYouLabel').textContent = '⚠️ YOU\'RE THE IMPOSTER!';
+                if (data.isImposter) {
+                    document.getElementById('imposterWordDisplay').style.color = '#ef4444';
+                }
+            });
+
+            state.socket.on('imposterCluePhase', () => {
+                document.getElementById('imposterWordPhase').style.display = 'none';
+                document.getElementById('imposterClueInputPhase').style.display = 'block';
+                document.getElementById('imposterClueInput').value = '';
+                document.getElementById('imposterClueInput').focus();
+            });
+
+            state.socket.on('imposterClues', (data) => {
+                state.imposterClues = data.clues;
+                document.getElementById('imposterClueInputPhase').style.display = 'none';
+                document.getElementById('imposterCluesPhase').style.display = 'block';
+
+                const cluesDiv = document.getElementById('imposterCluesList');
+                cluesDiv.innerHTML = '';
+                data.clues.forEach(clue => {
+                    const card = document.createElement('div');
+                    card.className = 'clue-card animate-in';
+                    card.innerHTML = `
+                        <div class="clue-player">${clue.name}</div>
+                        <div class="clue-text">${clue.clue}</div>
+                    `;
+                    cluesDiv.appendChild(card);
+                });
+            });
+
+            state.socket.on('imposterDiscuss', (data) => {
+                document.getElementById('imposterCluesPhase').style.display = 'none';
+                document.getElementById('imposterDiscussPhase').style.display = 'block';
+                document.getElementById('discussionTimer').textContent = formatTime(data.timeLimit);
+                setTimerBar('discussionTimerBar', data.timeLimit);
+            });
+
+            state.socket.on('imposterVotePhase', () => {
+                document.getElementById('imposterDiscussPhase').style.display = 'none';
+                document.getElementById('imposterVotePhase').style.display = 'block';
+                state.imposterVoted = null;
+
+                const votesDiv = document.getElementById('imposterVotesList');
+                votesDiv.innerHTML = '';
+                state.players.forEach(player => {
+                    const card = document.createElement('div');
+                    card.className = 'vote-card';
+                    card.innerHTML = `<div class="vote-name">${player.name}</div>`;
+                    card.onclick = () => {
+                        if (state.imposterVoted !== player.id) {
+                            state.imposterVoted = player.id;
+                            votesDiv.querySelectorAll('.vote-card').forEach(c => c.classList.remove('voted'));
+                            card.classList.add('voted');
+                            state.socket.emit('imposterVote', { targetId: player.id });
+                        }
+                    };
+                    votesDiv.appendChild(card);
+                });
+            });
+
+            state.socket.on('imposterResult', (data) => {
+                document.getElementById('imposterVotePhase').style.display = 'none';
+                document.getElementById('imposterResultPhase').style.display = 'block';
+                const caught = data.caught ? `✓ ${data.imposterName} was caught!` : `✗ ${data.imposterName} escaped!`;
+                document.getElementById('imposterResultText').textContent = caught;
+            });
+
+            // ==================== CHARADES EVENTS ==================== //
+            state.socket.on('charadesRound', (data) => {
+                state.charadesRound = data.round;
+                state.charadesTotal = data.total;
+                state.charadesActorId = data.actorId;
+                state.charadesEmojis = [];
+                document.getElementById('charadesRoundDisplay').textContent = `Round ${data.round + 1} of ${data.total}`;
+                document.getElementById('charadesEmojisDisplay').innerHTML = '';
+
+                if (state.socketId === data.actorId) {
+                    document.getElementById('charadesActorView').style.display = 'block';
+                    document.getElementById('charadesGuesserView').style.display = 'none';
+                } else {
+                    document.getElementById('charadesActorView').style.display = 'none';
+                    document.getElementById('charadesGuesserView').style.display = 'block';
+                    const actor = state.players.find(p => p.id === data.actorId);
+                    document.getElementById('charadesActorName').textContent = `${actor.name} is acting...`;
+                }
+            });
+
+            state.socket.on('charadesTitle', (data) => {
+                state.charadesTitle = data.title;
+                document.getElementById('charadesTitle').textContent = data.title;
+            });
+
+            state.socket.on('charadesUpdate', (data) => {
+                state.charadesEmojis = data.emojis;
+                document.getElementById('charadesEmojisDisplay').innerHTML = data.emojis.map(e => `<div class="emoji-item">${e}</div>`).join('');
+            });
+
+            state.socket.on('charadesCorrect', (data) => {
+                const guesser = state.players.find(p => p.id === data.guesserId);
+                document.getElementById('charadesCorrectMsg').textContent = `✓ ${guesser.name} guessed it!`;
+                document.getElementById('charadesCorrectMsg').style.display = 'block';
+            });
+
+            state.socket.on('charadesHint', (data) => {
+                const hintEl = document.getElementById('charadesCorrectMsg');
+                hintEl.textContent = `💡 Hint: it's a ${data.hint}`;
+                hintEl.style.display = 'block';
+                hintEl.style.color = '#f59e0b';
+            });
+
+            state.socket.on('charadesTimeout', (data) => {
+                document.getElementById('charadesCorrectMsg').textContent = `✗ Time's up! It was: ${data.title}`;
+                document.getElementById('charadesCorrectMsg').style.display = 'block';
+            });
+
+            // ==================== FAKE ARTIST EVENTS ==================== //
+            state.socket.on('fakeArtistStart', (data) => {
+                state.fakeArtistPrompt = data.prompt;
+                state.fakeArtistPlayerOrder = data.playerOrder;
+                state.fakeArtistRounds = data.rounds;
+                state.fakeArtistStrokes = [];
+
+                document.getElementById('fakeArtistDrawPhase').style.display = 'block';
+                document.getElementById('fakeArtistVotePhase').style.display = 'none';
+                document.getElementById('fakeArtistResultPhase').style.display = 'none';
+                document.getElementById('fakeArtistGuessPhase').style.display = 'none';
+
+                initializeCanvas();
+            });
+
+            state.socket.on('fakeArtistTurn', (data) => {
+                state.fakeArtistCurrentTurn = data.playerId;
+                const player = state.players.find(p => p.id === data.playerId);
+                const playerColor = state.fakeArtistPlayerOrder.find(p => p.id === data.playerId)?.color || '#000000';
+
+                document.getElementById('playerTurnName').textContent = player.name;
+                document.getElementById('playerTurnColor').style.background = playerColor;
+
+                const canvas = document.getElementById('drawingCanvas');
+                const isMyTurn = state.socketId === data.playerId;
+                document.getElementById('drawingToolbar').style.display = isMyTurn ? 'flex' : 'none';
+                canvas.style.opacity = isMyTurn ? '1' : '0.7';
+                canvas.style.cursor = isMyTurn ? 'crosshair' : 'default';
+
+                setTimerBar('fakeArtistTimerBar', data.timeLimit);
+            });
+
+            state.socket.on('fakeArtistDraw', (data) => {
+                const canvas = document.getElementById('drawingCanvas');
+                const ctx = canvas.getContext('2d');
+                const playerColor = state.fakeArtistPlayerOrder.find(p => p.id === data.playerId)?.color || '#000000';
+                ctx.strokeStyle = playerColor;
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                if (data.points && data.points.length > 1) {
+                    for (let i = 1; i < data.points.length; i++) {
+                        const x1 = data.points[i - 1].x * canvas.width;
+                        const y1 = data.points[i - 1].y * canvas.height;
+                        const x2 = data.points[i].x * canvas.width;
+                        const y2 = data.points[i].y * canvas.height;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                    }
+                }
+            });
+
+            state.socket.on('fakeArtistVotePhase', () => {
+                document.getElementById('fakeArtistDrawPhase').style.display = 'none';
+                document.getElementById('fakeArtistVotePhase').style.display = 'block';
+                state.fakeArtistVoted = null;
+
+                const votesDiv = document.getElementById('fakeArtistVotesList');
+                votesDiv.innerHTML = '';
+                state.players.forEach(player => {
+                    const card = document.createElement('div');
+                    card.className = 'vote-card';
+                    card.innerHTML = `<div class="vote-name">${player.name}</div>`;
+                    card.onclick = () => {
+                        if (state.fakeArtistVoted !== player.id) {
+                            state.fakeArtistVoted = player.id;
+                            votesDiv.querySelectorAll('.vote-card').forEach(c => c.classList.remove('voted'));
+                            card.classList.add('voted');
+                            state.socket.emit('fakeArtistVote', { targetId: player.id });
+                        }
+                    };
+                    votesDiv.appendChild(card);
+                });
+            });
+
+            state.socket.on('fakeArtistResult', (data) => {
+                document.getElementById('fakeArtistVotePhase').style.display = 'none';
+                document.getElementById('fakeArtistResultPhase').style.display = 'block';
+                const caught = data.caught ? `✓ ${data.fakeName} was found!` : `✗ ${data.fakeName} escaped!`;
+                document.getElementById('fakeArtistResultText').textContent = caught;
+                document.getElementById('fakeArtistPrompt').textContent = data.prompt;
+            });
+
+            state.socket.on('fakeArtistGuessPrompt', () => {
+                document.getElementById('fakeArtistResultPhase').style.display = 'none';
+                document.getElementById('fakeArtistGuessPhase').style.display = 'block';
+                document.getElementById('fakeArtistGuessInput').value = '';
+                document.getElementById('fakeArtistGuessInput').focus();
+            });
+
+            state.socket.on('fakeArtistGuessResult', (data) => {
+                document.getElementById('fakeArtistGuessPhase').style.display = 'none';
+                document.getElementById('fakeArtistResultPhase').style.display = 'block';
+                const resultText = data.correct ? `✓ ${data.guess}? Correct!` : `✗ "${data.guess}" was wrong. It was "${data.prompt}"`;
+                document.getElementById('fakeArtistResultText').textContent = resultText;
+            });
+
+            // ==================== PIXEL EVENTS ==================== //
+            state.socket.on('pixelStart', (data) => {
+                state.pixelTheme = data.theme;
+                state.pixelTimeLimit = data.timeLimit;
+                state.pixelGrid = Array(16 * 16).fill(null);
+                state.pixelSubmitted = false;
+
+                document.getElementById('pixelCreatePhase').style.display = 'block';
+                document.getElementById('pixelGalleryPhase').style.display = 'none';
+                document.getElementById('pixelResultsPhase').style.display = 'none';
+                document.getElementById('pixelTheme').textContent = data.theme;
+
+                initializePixelGrid();
+                initializePixelPalette();
+                setTimerBar('pixelTimerBar', data.timeLimit);
+            });
+
+            state.socket.on('pixelGallery', (data) => {
+                document.getElementById('pixelCreatePhase').style.display = 'none';
+                document.getElementById('pixelGalleryPhase').style.display = 'block';
+                state.pixelVoted = null;
+
+                const gallery = document.getElementById('pixelGallery');
+                gallery.innerHTML = '';
+                data.artworks.forEach((art, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'pixel-artwork';
+                    card.innerHTML = '<div class="mini-grid" id="miniGrid_' + idx + '"></div>';
+                    card.onclick = () => {
+                        if (state.pixelVoted !== idx) {
+                            state.pixelVoted = idx;
+                            gallery.querySelectorAll('.pixel-artwork').forEach(c => c.classList.remove('voted'));
+                            card.classList.add('voted');
+                            state.socket.emit('pixelVote', { artworkIndex: idx });
+                        }
+                    };
+                    gallery.appendChild(card);
+
+                    // Draw mini grid
+                    const miniGrid = document.getElementById('miniGrid_' + idx);
+                    miniGrid.innerHTML = '';
+                    art.grid.forEach(color => {
+                        const cell = document.createElement('div');
+                        cell.className = 'mini-cell';
+                        cell.style.background = color || 'white';
+                        miniGrid.appendChild(cell);
+                    });
+                });
+            });
+
+            state.socket.on('pixelResult', (data) => {
+                document.getElementById('pixelGalleryPhase').style.display = 'none';
+                document.getElementById('pixelResultsPhase').style.display = 'block';
+                const resultText = data.results.map(r => `${r.name}: ${r.votes} votes`).join(' | ');
+                document.getElementById('pixelResultsText').textContent = resultText;
+            });
+        }
+
+        // ==================== GAME UI FUNCTIONS ==================== //
+        function initializeCanvas() {
+            const canvas = document.getElementById('drawingCanvas');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            state.drawingHistory = [];
+            state.currentColor = 'black';
+
+            const handleStart = (e) => {
+                if (state.fakeArtistCurrentTurn !== state.socketId) return;
+                e.preventDefault();
+                state.isDrawing = true;
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const x = (e.clientX || e.touches[0].clientX) - rect.left;
+                const y = (e.clientY || e.touches[0].clientY) - rect.top;
+                state.lastX = x * scaleX;
+                state.lastY = y * scaleY;
+            };
+
+            const handleMove = (e) => {
+                if (!state.isDrawing || state.fakeArtistCurrentTurn !== state.socketId) return;
+                e.preventDefault();
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const x = (e.clientX || e.touches[0].clientX) - rect.left;
+                const y = (e.clientY || e.touches[0].clientY) - rect.top;
+                const currentX = x * scaleX;
+                const currentY = y * scaleY;
+
+                ctx.strokeStyle = state.currentColor;
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(state.lastX, state.lastY);
+                ctx.lineTo(currentX, currentY);
+                ctx.stroke();
+
+                const points = [
+                    { x: state.lastX / canvas.width, y: state.lastY / canvas.height },
+                    { x: currentX / canvas.width, y: currentY / canvas.height }
+                ];
+                state.socket.emit('fakeArtistStroke', { points });
+
+                state.lastX = currentX;
+                state.lastY = currentY;
+            };
+
+            const handleEnd = () => {
+                state.isDrawing = false;
+            };
+
+            canvas.addEventListener('mousedown', handleStart);
+            canvas.addEventListener('mousemove', handleMove);
+            canvas.addEventListener('mouseup', handleEnd);
+            canvas.addEventListener('mouseleave', handleEnd);
+            canvas.addEventListener('touchstart', handleStart);
+            canvas.addEventListener('touchmove', handleMove);
+            canvas.addEventListener('touchend', handleEnd);
+
+            // Color swatches
+            document.querySelectorAll('.color-swatch').forEach(swatch => {
+                swatch.addEventListener('click', () => {
+                    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+                    swatch.classList.add('selected');
+                    state.currentColor = swatch.dataset.color || getComputedStyle(swatch).backgroundColor;
+                });
+            });
+
+            document.getElementById('undoBtn').addEventListener('click', () => {
+                if (state.drawingHistory.length > 0) {
+                    state.drawingHistory.pop();
+                    ctx.fillStyle = 'white';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    state.drawingHistory.forEach(stroke => {
+                        ctx.strokeStyle = stroke.color;
+                        ctx.lineWidth = 3;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(stroke.points[0].x * canvas.width, stroke.points[0].y * canvas.height);
+                        for (let i = 1; i < stroke.points.length; i++) {
+                            ctx.lineTo(stroke.points[i].x * canvas.width, stroke.points[i].y * canvas.height);
+                        }
+                        ctx.stroke();
+                    });
+                }
+            });
+
+            document.getElementById('clearBtn').addEventListener('click', () => {
+                ctx.fillStyle = 'white';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                state.drawingHistory = [];
+            });
+        }
+
+        function initializePixelGrid() {
+            const grid = document.getElementById('pixelGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 256; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'pixel-cell';
+                cell.style.background = state.pixelGrid[i] || 'white';
+                cell.addEventListener('click', () => paintPixel(i, cell));
+                cell.addEventListener('mouseenter', (e) => {
+                    if (e.buttons === 1) paintPixel(i, cell);
+                });
+                grid.appendChild(cell);
+            }
+        }
+
+        function paintPixel(index, cell) {
+            state.pixelGrid[index] = state.selectedColor;
+            cell.style.background = state.selectedColor;
+        }
+
+        function initializePixelPalette() {
+            const palette = document.getElementById('pixelPalette');
+            palette.innerHTML = '';
+            const colors = [
+                { hex: '#000000', name: 'Black' },
+                { hex: '#ffffff', name: 'White' },
+                { hex: '#ef4444', name: 'Red' },
+                { hex: '#f59e0b', name: 'Orange' },
+                { hex: '#fbbf24', name: 'Yellow' },
+                { hex: '#22c55e', name: 'Green' },
+                { hex: '#3b82f6', name: 'Blue' },
+                { hex: '#8b5cf6', name: 'Purple' },
+                { hex: '#ec4899', name: 'Pink' },
+                { hex: '#92400e', name: 'Brown' }
+            ];
+
+            colors.forEach(color => {
+                const swatch = document.createElement('div');
+                swatch.className = 'palette-color' + (color.hex === state.selectedColor ? ' selected' : '');
+                swatch.style.background = color.hex;
+                swatch.title = color.name;
+                swatch.addEventListener('click', () => {
+                    state.selectedColor = color.hex;
+                    palette.querySelectorAll('.palette-color').forEach(s => s.classList.remove('selected'));
+                    swatch.classList.add('selected');
+                });
+                palette.appendChild(swatch);
+            });
+        }
+
+        // ==================== ACTION GAMES ==================== //
+
+        // Setup keyboard and socket handlers for action games
+        function setupActionGameInput(gameType) {
+            state.keys = {};
+            state.lastDirectionSent = null;
+            state.lastInputTime = Date.now();
+
+            const keydownHandler = (e) => {
+                const key = e.code;
+                state.keys[key] = true;
+                handleActionGameInput(gameType);
+            };
+
+            const keyupHandler = (e) => {
+                const key = e.code;
+                state.keys[key] = false;
+                handleActionGameInput(gameType);
+            };
+
+            window.addEventListener('keydown', keydownHandler);
+            window.addEventListener('keyup', keyupHandler);
+
+            // Store handlers for cleanup
+            state.actionGameKeyHandlers = { keydownHandler, keyupHandler };
+        }
+
+        function cleanupActionGameInput() {
+            if (state.actionGameKeyHandlers) {
+                window.removeEventListener('keydown', state.actionGameKeyHandlers.keydownHandler);
+                window.removeEventListener('keyup', state.actionGameKeyHandlers.keyupHandler);
+            }
+            if (state.actionGameAnimFrame) {
+                cancelAnimationFrame(state.actionGameAnimFrame);
+            }
+        }
+
+        // Generic countdown overlay for action games
+        function showCountdownOnCanvas(canvasId, count) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(10, 10, 26, 0.75)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = count > 0 ? '#e8e8f0' : '#22c55e';
+            ctx.font = 'bold 80px Inter';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(count > 0 ? count : 'GO!', canvas.width / 2, canvas.height / 2);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+        }
+
+        function handleActionGameInput(gameType) {
+            const now = Date.now();
+            if (now - state.lastInputTime < 16) return; // Max 60fps throttle
+            state.lastInputTime = now;
+
+            const isUp = state.keys['ArrowUp'] || state.keys['KeyW'];
+            const isDown = state.keys['ArrowDown'] || state.keys['KeyS'];
+            const isLeft = state.keys['ArrowLeft'] || state.keys['KeyA'];
+            const isRight = state.keys['ArrowRight'] || state.keys['KeyD'];
+            const isDash = state.keys['Space'];
+
+            if (gameType === 'snake' || gameType === 'territory' || gameType === 'ice') {
+                // Direction-based (send on change only)
+                let dir = null;
+                if (isUp) dir = 'up';
+                else if (isDown) dir = 'down';
+                else if (isLeft) dir = 'left';
+                else if (isRight) dir = 'right';
+
+                if (dir && dir !== state.lastDirectionSent) {
+                    state.lastDirectionSent = dir;
+                    if (gameType === 'snake') state.socket.emit('snakeDir', { dir });
+                    else if (gameType === 'territory') state.socket.emit('territoryDir', { dir });
+                    else if (gameType === 'ice') state.socket.emit('iceDir', { dir });
+                }
+            } else if (gameType === 'racers') {
+                // Continuous input for racers
+                state.socket.emit('racerInput', { up: isUp, left: isLeft, right: isRight });
+            } else if (gameType === 'bumper') {
+                // Continuous input with dash for bumper
+                state.socket.emit('bumperInput', { up: isUp, down: isDown, left: isLeft, right: isRight, dash: isDash });
+            } else if (gameType === 'asteroid') {
+                // Left/right for asteroid
+                state.socket.emit('asteroidInput', { left: isLeft, right: isRight });
+            }
+        }
+
+        // ==================== SNAKE ARENA ==================== //
+        let snakeLatestState = null;
+        let snakeAnimFrame = null;
+
+        function startSnakeGame() {
+            state.actionGameState = null;
+            state.actionGameLocalId = null;
+            state.actionGameAlive = true;
+            state.gameStartTime = Date.now();
+
+            setupActionGameInput('snake');
+
+            // Socket events
+            const snakeStateHandler = (data) => {
+                snakeLatestState = data;
+                if (state.actionGameLocalId === null && data.snakes) {
+                    state.actionGameLocalId = state.players.find(p => p.id === state.socketId)?.name;
+                }
+                document.getElementById('snakeAliveCount').textContent = data.snakes.filter(s => s.alive).length;
+            };
+
+            const snakeDeathHandler = (data) => {
+                if (data.id === state.socketId) {
+                    state.actionGameAlive = false;
+                    document.getElementById('snakeDeathMsg').textContent = `You were eliminated by ${data.killer}.`;
+                    document.getElementById('snakeEliminated').classList.add('show');
+                }
+            };
+
+            state.socket.on('snakeState', snakeStateHandler);
+            state.socket.on('snakeDeath', snakeDeathHandler);
+            state.socket.on('snakeCountdown', (data) => showCountdownOnCanvas('snakeCanvas', data.count));
+
+            // Render loop
+            function renderSnake() {
+                if (!snakeLatestState) {
+                    snakeAnimFrame = requestAnimationFrame(renderSnake);
+                    return;
+                }
+
+                const canvas = document.getElementById('snakeCanvas');
+                const ctx = canvas.getContext('2d');
+                const gridSize = snakeLatestState.gridSize || 30;
+                const cellSize = canvas.width / gridSize;
+
+                // Clear background
+                ctx.fillStyle = '#0a0a14';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Grid lines (subtle)
+                ctx.strokeStyle = '#1a1a2e';
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i <= gridSize; i++) {
+                    const pos = i * cellSize;
+                    ctx.beginPath();
+                    ctx.moveTo(pos, 0);
+                    ctx.lineTo(pos, canvas.height);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(0, pos);
+                    ctx.lineTo(canvas.width, pos);
+                    ctx.stroke();
+                }
+
+                // Draw food (server sends as [x, y] arrays)
+                snakeLatestState.food.forEach(f => {
+                    const fx = f[0] * cellSize;
+                    const fy = f[1] * cellSize;
+                    const pulse = 0.8 + 0.2 * Math.sin(Date.now() / 300);
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.shadowColor = 'rgba(251, 191, 36, 0.6)';
+                    ctx.shadowBlur = 8 * pulse;
+                    ctx.beginPath();
+                    ctx.arc(fx + cellSize / 2, fy + cellSize / 2, cellSize * 0.35 * pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+
+                // Draw snakes (segments are [x, y] arrays)
+                snakeLatestState.snakes.forEach(snake => {
+                    ctx.fillStyle = snake.color || '#6366f1';
+                    if (!snake.alive) ctx.globalAlpha = 0.25;
+
+                    snake.segments.forEach((seg, idx) => {
+                        const sx = seg[0] * cellSize;
+                        const sy = seg[1] * cellSize;
+                        const isHead = idx === 0;
+                        const pad = isHead ? 0.05 : 0.1;
+
+                        ctx.beginPath();
+                        ctx.rect(sx + cellSize * pad, sy + cellSize * pad, cellSize * (1 - pad * 2), cellSize * (1 - pad * 2));
+                        ctx.fill();
+
+                        // Eyes on head
+                        if (isHead && snake.alive) {
+                            ctx.fillStyle = '#fff';
+                            const dir = snake.dir || 'right';
+                            let ex1, ey1, ex2, ey2;
+                            if (dir === 'right' || dir === 'left') {
+                                const xOff = dir === 'right' ? 0.65 : 0.25;
+                                ex1 = sx + cellSize * xOff; ey1 = sy + cellSize * 0.3;
+                                ex2 = sx + cellSize * xOff; ey2 = sy + cellSize * 0.65;
+                            } else {
+                                const yOff = dir === 'down' ? 0.65 : 0.25;
+                                ex1 = sx + cellSize * 0.3; ey1 = sy + cellSize * yOff;
+                                ex2 = sx + cellSize * 0.65; ey2 = sy + cellSize * yOff;
+                            }
+                            ctx.beginPath();
+                            ctx.arc(ex1, ey1, cellSize * 0.08, 0, Math.PI * 2);
+                            ctx.arc(ex2, ey2, cellSize * 0.08, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.fillStyle = snake.color || '#6366f1';
+                        }
+                    });
+
+                    ctx.globalAlpha = 1;
+                });
+
+                // Scoreboard overlay
+                ctx.fillStyle = 'rgba(10, 10, 20, 0.75)';
+                ctx.fillRect(5, 5, 150, snakeLatestState.snakes.length * 20 + 10);
+                snakeLatestState.snakes.forEach((snake, i) => {
+                    ctx.fillStyle = snake.alive ? (snake.color || '#888') : '#555';
+                    ctx.font = 'bold 12px Inter';
+                    const label = `${snake.alive ? '●' : '✗'} ${snake.name}: ${snake.foodEaten}`;
+                    ctx.fillText(label, 12, 22 + i * 20);
+                });
+
+                // Timer from server
+                document.getElementById('snakeTimer').textContent = Math.max(0, snakeLatestState.timeLeft || 0).toFixed(1);
+
+                snakeAnimFrame = requestAnimationFrame(renderSnake);
+            };
+
+            renderSnake();
+        }
+
+        // ==================== MINI RACERS ==================== //
+        let racersLatestState = null;
+        let racersAnimFrame = null;
+
+        function startRacersGame() {
+            state.actionGameState = null;
+            state.gameStartTime = Date.now();
+
+            setupActionGameInput('racers');
+
+            const racerStateHandler = (data) => {
+                racersLatestState = data;
+                const myRacer = data.racers.find(r => r.id === state.socketId);
+                if (myRacer) {
+                    document.getElementById('racersPosition').textContent = myRacer.position || '-';
+                    if (myRacer.lap > 0) {
+                        document.getElementById('racersTimer').textContent = 'Lap ' + myRacer.lap + '/3';
+                    }
+                }
+            };
+
+            const racerCountdownHandler = (data) => {
+                const canvas = document.getElementById('racersCanvas');
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = 'rgba(10,10,20,0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#e8e8f0';
+                ctx.font = 'bold 64px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText(data.count > 0 ? data.count : 'GO!', canvas.width/2, canvas.height/2 + 20);
+                ctx.textAlign = 'left';
+            };
+
+            const racerFinishHandler = (data) => {
+                if (data.id === state.socketId) {
+                    document.getElementById('racersTimer').textContent = '🏁 P' + data.position;
+                }
+            };
+
+            state.socket.on('racerState', racerStateHandler);
+            state.socket.on('racerCountdown', racerCountdownHandler);
+            state.socket.on('racerFinish', racerFinishHandler);
+            state.socket.on('racerLap', () => {});
+
+            function renderRacers() {
+                if (!racersLatestState) {
+                    racersAnimFrame = requestAnimationFrame(renderRacers);
+                    return;
+                }
+
+                const canvas = document.getElementById('racersCanvas');
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                // Server uses 800x600 logical space, scale to canvas
+                const scaleX = w / 800, scaleY = h / 600;
+                const centerX = 400 * scaleX, centerY = 300 * scaleY;
+                const innerRadius = 130 * Math.min(scaleX, scaleY);
+                const outerRadius = 250 * Math.min(scaleX, scaleY);
+
+                // Background (grass)
+                ctx.fillStyle = '#0d4d0d';
+                ctx.fillRect(0, 0, w, h);
+
+                // Track (asphalt)
+                ctx.fillStyle = '#444';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, outerRadius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0d4d0d';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, innerRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Center dashed line
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([8, 8]);
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, (innerRadius + outerRadius) / 2, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Start/finish line at top
+                const sfX = centerX;
+                const sfY1 = centerY - innerRadius;
+                const sfY2 = centerY - outerRadius;
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(sfX - 3, sfY2, 6, sfY1 - sfY2);
+
+                // Draw racers using actual x,y from server (in 800x600 space)
+                racersLatestState.racers.forEach(racer => {
+                    const x = racer.x * scaleX;
+                    const y = racer.y * scaleY;
+                    const angle = racer.angle || 0; // already in radians from server
+
+                    ctx.save();
+                    ctx.translate(x, y);
+                    ctx.rotate(angle);
+                    ctx.fillStyle = racer.color || '#6366f1';
+                    ctx.fillRect(-8, -5, 16, 10);
+                    // Direction indicator (nose)
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(6, -2, 4, 4);
+                    ctx.restore();
+
+                    ctx.fillStyle = '#e8e8f0';
+                    ctx.font = 'bold 11px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(racer.name, x, y - 16);
+                    if (racer.lap > 0) {
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.font = '10px Inter';
+                        ctx.fillText('Lap ' + racer.lap + '/3', x, y - 28);
+                    }
+                    ctx.textAlign = 'left';
+                });
+
+                document.getElementById('racersTimer').textContent = Math.max(0, racersLatestState.timeLeft || 0).toFixed(1);
+
+                racersAnimFrame = requestAnimationFrame(renderRacers);
+            };
+
+            renderRacers();
+        }
+
+        // ==================== BUMPER ROYALE ==================== //
+        let bumperLatestState = null;
+        let bumperAnimFrame = null;
+
+        function startBumperGame() {
+            state.actionGameState = null;
+            state.actionGameAlive = true;
+            state.gameStartTime = Date.now();
+
+            setupActionGameInput('bumper');
+
+            const bumperStateHandler = (data) => {
+                bumperLatestState = data;
+                document.getElementById('bumperSurvivors').textContent = data.players.filter(p => p.alive).length;
+            };
+
+            const bumperElimHandler = (data) => {
+                if (data.id === state.socketId) {
+                    state.actionGameAlive = false;
+                    document.getElementById('bumperDeathMsg').textContent = `Knocked out by ${data.by}.`;
+                    document.getElementById('bumperEliminated').classList.add('show');
+                }
+            };
+
+            state.socket.on('bumperState', bumperStateHandler);
+            state.socket.on('bumperElim', bumperElimHandler);
+            state.socket.on('bumperCountdown', (data) => showCountdownOnCanvas('bumperCanvas', data.count));
+
+            function renderBumper() {
+                if (!bumperLatestState) {
+                    bumperAnimFrame = requestAnimationFrame(renderBumper);
+                    return;
+                }
+
+                const canvas = document.getElementById('bumperCanvas');
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                // Server uses 800x600 space, center at (400,300)
+                const scaleX = w / 800, scaleY = h / 600;
+                const scale = Math.min(scaleX, scaleY);
+                const centerX = 400 * scaleX, centerY = 300 * scaleY;
+
+                ctx.fillStyle = '#0a0a14';
+                ctx.fillRect(0, 0, w, h);
+
+                // Arena circle (server sends arenaRadius in 800x600 space)
+                const arenaR = (bumperLatestState.arenaRadius || 280) * scale;
+                ctx.fillStyle = '#16162a';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, arenaR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Glowing edge — pulses red as arena shrinks
+                const shrinkPct = 1 - (bumperLatestState.arenaRadius || 280) / 280;
+                ctx.strokeStyle = `rgba(239, 68, 68, ${0.4 + shrinkPct * 0.6})`;
+                ctx.lineWidth = 3 + shrinkPct * 3;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, arenaR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Draw players using actual x,y from server
+                bumperLatestState.players.forEach(player => {
+                    const x = (player.x || 400) * scaleX;
+                    const y = (player.y || 300) * scaleY;
+
+                    if (!player.alive) {
+                        ctx.globalAlpha = 0.2;
+                    }
+
+                    // Motion trail
+                    if (player.alive && (Math.abs(player.vx || 0) > 2 || Math.abs(player.vy || 0) > 2)) {
+                        ctx.fillStyle = player.color || '#6366f1';
+                        ctx.globalAlpha = player.alive ? 0.15 : 0.05;
+                        ctx.beginPath();
+                        ctx.arc(x - (player.vx || 0) * scaleX * 2, y - (player.vy || 0) * scaleY * 2, 14 * scale, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.globalAlpha = player.alive ? 1 : 0.2;
+                    }
+
+                    ctx.fillStyle = player.color || '#6366f1';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 18 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Dash cooldown ring for local player
+                    if (player.id === state.socketId && player.dashCooldown > 0) {
+                        const cdPct = player.dashCooldown / 3;
+                        ctx.strokeStyle = '#f59e0b';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(x, y, 22 * scale, -Math.PI/2, -Math.PI/2 + (1 - cdPct) * Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    ctx.globalAlpha = 1;
+                    ctx.fillStyle = '#e8e8f0';
+                    ctx.font = 'bold 11px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(player.name, x, y + 30 * scale);
+                    ctx.textAlign = 'left';
+                });
+
+                document.getElementById('bumperTimer').textContent = Math.max(0, bumperLatestState.timeLeft || 0).toFixed(1);
+
+                bumperAnimFrame = requestAnimationFrame(renderBumper);
+            };
+
+            renderBumper();
+        }
+
+        // ==================== ASTEROID DODGE ==================== //
+        let asteroidLatestState = null;
+        let asteroidAnimFrame = null;
+
+        function startAsteroidGame() {
+            state.actionGameState = null;
+            state.actionGameAlive = true;
+            state.gameStartTime = Date.now();
+
+            setupActionGameInput('asteroid');
+
+            const asteroidStateHandler = (data) => {
+                asteroidLatestState = data;
+                document.getElementById('asteroidSurvivors').textContent = data.players.filter(p => p.alive).length;
+            };
+
+            const asteroidDeathHandler = (data) => {
+                if (data.id === state.socketId) {
+                    state.actionGameAlive = false;
+                    document.getElementById('asteroidDeathMsg').textContent = 'You were hit by an asteroid.';
+                    document.getElementById('asteroidEliminated').classList.add('show');
+                }
+            };
+
+            state.socket.on('asteroidState', asteroidStateHandler);
+            state.socket.on('asteroidDeath', asteroidDeathHandler);
+            state.socket.on('asteroidCountdown', (data) => showCountdownOnCanvas('asteroidCanvas', data.count));
+
+            function renderAsteroid() {
+                if (!asteroidLatestState) {
+                    asteroidAnimFrame = requestAnimationFrame(renderAsteroid);
+                    return;
+                }
+
+                const canvas = document.getElementById('asteroidCanvas');
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                // Server uses 800x600 space
+                const scaleX = w / 800, scaleY = h / 600;
+                const scale = Math.min(scaleX, scaleY);
+
+                // Space background
+                ctx.fillStyle = '#0a0a14';
+                ctx.fillRect(0, 0, w, h);
+
+                // Stars (deterministic)
+                ctx.fillStyle = '#8888a8';
+                for (let i = 0; i < 120; i++) {
+                    const sx = (i * 77 + i * i * 3) % w;
+                    const sy = (i * 131 + i * 7) % h;
+                    const size = (i % 3 === 0) ? 2 : 1;
+                    ctx.globalAlpha = 0.3 + (i % 5) * 0.15;
+                    ctx.fillRect(sx, sy, size, size);
+                }
+                ctx.globalAlpha = 1;
+
+                // Wave warning
+                if (asteroidLatestState.wave) {
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.08)';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.font = 'bold 24px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.globalAlpha = 0.5 + 0.5 * Math.sin(Date.now() / 150);
+                    ctx.fillText('⚠ INCOMING WAVE ⚠', w / 2, 40);
+                    ctx.globalAlpha = 1;
+                    ctx.textAlign = 'left';
+                }
+
+                // Draw asteroids (scale from 800x600)
+                asteroidLatestState.asteroids.forEach(ast => {
+                    const ax = ast.x * scaleX;
+                    const ay = ast.y * scaleY;
+                    const ar = ast.radius * scale;
+                    const rot = (Date.now() / 2000 + ast.id * 0.7) % (Math.PI * 2);
+
+                    ctx.fillStyle = '#666';
+                    ctx.save();
+                    ctx.translate(ax, ay);
+                    ctx.rotate(rot);
+                    ctx.beginPath();
+                    // Jagged asteroid shape
+                    for (let j = 0; j < 8; j++) {
+                        const a = (j / 8) * Math.PI * 2;
+                        const jitter = 0.7 + ((ast.id * 13 + j * 37) % 10) / 20;
+                        const r = ar * jitter;
+                        if (j === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                        else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                // Draw players (ships at scaled positions)
+                asteroidLatestState.players.forEach(player => {
+                    const py = 550 * scaleY;
+                    const px = (player.x || 400) * scaleX;
+
+                    if (!player.alive) {
+                        ctx.globalAlpha = 0.2;
+                    }
+
+                    // Ship body
+                    ctx.fillStyle = player.color || '#6366f1';
+                    ctx.beginPath();
+                    ctx.moveTo(px, py - 15 * scale);
+                    ctx.lineTo(px - 12 * scale, py + 12 * scale);
+                    ctx.lineTo(px + 12 * scale, py + 12 * scale);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Engine glow
+                    if (player.alive) {
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.globalAlpha = player.alive ? 0.6 : 0;
+                        ctx.beginPath();
+                        ctx.moveTo(px - 5 * scale, py + 12 * scale);
+                        ctx.lineTo(px, py + 18 * scale);
+                        ctx.lineTo(px + 5 * scale, py + 12 * scale);
+                        ctx.fill();
+                    }
+
+                    ctx.globalAlpha = 1;
+                    ctx.fillStyle = '#e8e8f0';
+                    ctx.font = 'bold 10px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(player.name, px, py + 28 * scale);
+                    ctx.textAlign = 'left';
+                });
+
+                document.getElementById('asteroidTimer').textContent = Math.max(0, asteroidLatestState.timeLeft || 0).toFixed(1);
+
+                asteroidAnimFrame = requestAnimationFrame(renderAsteroid);
+            };
+
+            renderAsteroid();
+        }
+
+        // ==================== TERRITORY WAR ==================== //
+        let territoryLatestState = null;
+        let territoryAnimFrame = null;
+
+        function startTerritoryGame() {
+            state.actionGameState = null;
+            state.gameStartTime = Date.now();
+
+            setupActionGameInput('territory');
+
+            const territoryStateHandler = (data) => {
+                territoryLatestState = data;
+                const myPlayer = data.players.find(p => p.id === state.socketId);
+                if (myPlayer) {
+                    document.getElementById('territoryCells').textContent = myPlayer.cells || 0;
+                }
+            };
+
+            state.socket.on('territoryState', territoryStateHandler);
+            state.socket.on('territoryCountdown', (data) => showCountdownOnCanvas('territoryCanvas', data.count));
+
+            function renderTerritory() {
+                if (!territoryLatestState) {
+                    territoryAnimFrame = requestAnimationFrame(renderTerritory);
+                    return;
+                }
+
+                const canvas = document.getElementById('territoryCanvas');
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const gridSize = 25;
+                const cellSize = w / gridSize;
+
+                ctx.fillStyle = '#0a0a14';
+                ctx.fillRect(0, 0, w, h);
+
+                // Draw grid
+                const grid = territoryLatestState.grid || new Array(625).fill(-1);
+                const playerColors = {};
+                territoryLatestState.players.forEach((p, idx) => {
+                    playerColors[idx] = p.color;
+                });
+
+                for (let i = 0; i < grid.length; i++) {
+                    const x = (i % gridSize) * cellSize;
+                    const y = Math.floor(i / gridSize) * cellSize;
+                    const ownerIdx = grid[i];
+
+                    if (ownerIdx >= 0) {
+                        ctx.fillStyle = playerColors[ownerIdx] || '#888';
+                        ctx.globalAlpha = 0.4;
+                        ctx.beginPath();
+                        ctx.rect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+                        ctx.fill();
+                    }
+
+                    ctx.strokeStyle = '#1a1a2e';
+                    ctx.lineWidth = 0.5;
+                    ctx.globalAlpha = 1;
+                    ctx.strokeRect(x, y, cellSize, cellSize);
+                }
+
+                // Draw player positions (server sends x,y as grid coordinates 0-24)
+                territoryLatestState.players.forEach(player => {
+                    const px = (player.x + 0.5) * cellSize;
+                    const py = (player.y + 0.5) * cellSize;
+
+                    // Highlight player's cell
+                    ctx.fillStyle = player.color || '#6366f1';
+                    ctx.globalAlpha = 0.9;
+                    ctx.fillRect(player.x * cellSize + 1, player.y * cellSize + 1, cellSize - 2, cellSize - 2);
+
+                    // Player dot with pulse
+                    ctx.globalAlpha = 1;
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(px, py, cellSize * 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = player.color || '#6366f1';
+                    ctx.beginPath();
+                    ctx.arc(px, py, cellSize * 0.22, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#e8e8f0';
+                    ctx.font = 'bold 10px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(player.name, px, py - cellSize * 0.5);
+                    ctx.textAlign = 'left';
+                });
+
+                // Scoreboard overlay
+                ctx.fillStyle = 'rgba(10, 10, 20, 0.7)';
+                ctx.fillRect(w - 130, 5, 125, territoryLatestState.players.length * 20 + 10);
+                territoryLatestState.players.forEach((p, i) => {
+                    ctx.fillStyle = p.color || '#888';
+                    ctx.fillRect(w - 122, 12 + i * 20, 10, 10);
+                    ctx.fillStyle = '#e8e8f0';
+                    ctx.font = '11px Inter';
+                    ctx.fillText(`${p.name}: ${p.cells || 0}`, w - 108, 22 + i * 20);
+                });
+
+                document.getElementById('territoryTimer').textContent = Math.max(0, territoryLatestState.timeLeft || 0).toFixed(1);
+
+                territoryAnimFrame = requestAnimationFrame(renderTerritory);
+            };
+
+            renderTerritory();
+        }
+
+        // ==================== ICE BREAKER ==================== //
+        let iceLatestState = null;
+        let iceAnimFrame = null;
+
+        function startIceGame() {
+            state.actionGameState = null;
+            state.actionGameAlive = true;
+            state.gameStartTime = Date.now();
+
+            setupActionGameInput('ice');
+
+            const iceStateHandler = (data) => {
+                iceLatestState = data;
+                document.getElementById('iceSurvivors').textContent = data.players.filter(p => p.alive).length;
+            };
+
+            const iceDeathHandler = (data) => {
+                if (data.id === state.socketId) {
+                    state.actionGameAlive = false;
+                    document.getElementById('iceDeathMsg').textContent = 'You fell through the ice.';
+                    document.getElementById('iceEliminated').classList.add('show');
+                }
+            };
+
+            const iceFrozenHandler = (data) => {
+                // New tiles have frozen
+            };
+
+            state.socket.on('iceState', iceStateHandler);
+            state.socket.on('iceDeath', iceDeathHandler);
+            state.socket.on('iceFrozen', iceFrozenHandler);
+            state.socket.on('iceCountdown', (data) => showCountdownOnCanvas('iceCanvas', data.count));
+
+            function renderIce() {
+                if (!iceLatestState) {
+                    iceAnimFrame = requestAnimationFrame(renderIce);
+                    return;
+                }
+
+                const canvas = document.getElementById('iceCanvas');
+                const ctx = canvas.getContext('2d');
+                const w = canvas.width, h = canvas.height;
+                const gridSize = 13;
+                const cellSize = w / gridSize;
+
+                ctx.fillStyle = '#0a0a14';
+                ctx.fillRect(0, 0, w, h);
+
+                // Draw tiles
+                const tiles = iceLatestState.tiles || new Array(169).fill(1);
+                for (let i = 0; i < tiles.length; i++) {
+                    const x = (i % gridSize) * cellSize;
+                    const y = Math.floor(i / gridSize) * cellSize;
+                    const tile = tiles[i];
+
+                    if (tile === 0) {
+                        // Hole
+                        ctx.fillStyle = '#0a0a0a';
+                        ctx.fillRect(x, y, cellSize, cellSize);
+                    } else if (tile === 2) {
+                        // Cracking
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.fillRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+                    } else if (tile === 3) {
+                        // Frozen
+                        ctx.fillStyle = '#06b6d4';
+                        ctx.shadowColor = 'rgba(6, 182, 212, 0.6)';
+                        ctx.shadowBlur = 6;
+                        ctx.fillRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+                    } else {
+                        // Solid
+                        ctx.fillStyle = '#7dd3fc';
+                        ctx.fillRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+                    }
+
+                    ctx.strokeStyle = '#2d2d4a';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(x, y, cellSize, cellSize);
+                }
+                ctx.shadowColor = 'transparent';
+
+                // Draw players
+                iceLatestState.players.forEach(player => {
+                    const px = (player.x + 0.5) * cellSize;
+                    const py = (player.y + 0.5) * cellSize;
+
+                    if (!player.alive) {
+                        ctx.globalAlpha = 0.3;
+                    }
+
+                    ctx.fillStyle = player.color || '#6366f1';
+                    ctx.beginPath();
+                    ctx.arc(px, py, cellSize * 0.35, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.globalAlpha = 1;
+                    ctx.fillStyle = '#e8e8f0';
+                    ctx.font = 'bold 9px Inter';
+                    ctx.fillText(player.name, px - 15, py + 25);
+                });
+
+                document.getElementById('iceTimer').textContent = Math.max(0, iceLatestState.timeLeft || 0).toFixed(1);
+
+                iceAnimFrame = requestAnimationFrame(renderIce);
+            };
+
+            renderIce();
+        }
+
+        // Handle gameEnd for action games
+        function cleanupActionGame() {
+            cleanupActionGameInput();
+            // Cancel all animation frames
+            if (snakeAnimFrame) { cancelAnimationFrame(snakeAnimFrame); snakeAnimFrame = null; }
+            if (racersAnimFrame) { cancelAnimationFrame(racersAnimFrame); racersAnimFrame = null; }
+            if (bumperAnimFrame) { cancelAnimationFrame(bumperAnimFrame); bumperAnimFrame = null; }
+            if (asteroidAnimFrame) { cancelAnimationFrame(asteroidAnimFrame); asteroidAnimFrame = null; }
+            if (territoryAnimFrame) { cancelAnimationFrame(territoryAnimFrame); territoryAnimFrame = null; }
+            if (iceAnimFrame) { cancelAnimationFrame(iceAnimFrame); iceAnimFrame = null; }
+            // Reset state
+            snakeLatestState = null;
+            racersLatestState = null;
+            bumperLatestState = null;
+            asteroidLatestState = null;
+            territoryLatestState = null;
+            iceLatestState = null;
+            // Remove all game-specific socket listeners
+            const events = ['snakeState','snakeDeath','snakeCountdown',
+                'racerState','racerCountdown','racerFinish','racerLap',
+                'bumperState','bumperElim','bumperCountdown',
+                'asteroidState','asteroidDeath','asteroidCountdown',
+                'territoryState','territoryCountdown',
+                'iceState','iceDeath','iceFrozen','iceCountdown'];
+            events.forEach(e => state.socket.removeAllListeners(e));
+            document.querySelectorAll('.eliminated-overlay').forEach(el => el.classList.remove('show'));
+        }
+
+        // Override gameEnd to cleanup action games
+        const originalGameEndHandler = state.socket.on;
+
+        function showResults(scores) {
+            scores.sort((a, b) => b.score - a.score);
+            const scoreboard = document.getElementById('scoreboardList');
+            scoreboard.innerHTML = '';
+
+            scores.forEach((score, idx) => {
+                const player = state.players.find(p => p.id === score.id);
+                const row = document.createElement('div');
+                row.className = 'score-row animate-in';
+                row.style.animationDelay = (idx * 0.1) + 's';
+                const gained = score.gained >= 0 ? `+${score.gained}` : score.gained;
+                const gainedClass = score.gained < 0 ? 'negative' : '';
+                row.innerHTML = `
+                    <div class="score-rank ${idx === 0 ? 'first' : ''}">${idx === 0 ? '👑' : idx + 1}</div>
+                    <div class="score-name">${player.name}</div>
+                    <div class="score-details">
+                        <div class="score-total">${state.cumulativeScores[score.id]}</div>
+                        <div class="score-gained ${gainedClass}">${gained}</div>
+                    </div>
+                `;
+                scoreboard.appendChild(row);
+            });
+
+            showScreen('resultsScreen');
+        }
+
+        // ==================== EVENT LISTENERS ==================== //
+        document.getElementById('createRoomForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.playerName = document.getElementById('createName').value;
+            state.socket.emit('createRoom', { playerName: state.playerName });
+        });
+
+        document.getElementById('joinRoomForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const code = document.getElementById('joinCode').value.toUpperCase();
+            const name = document.getElementById('joinName').value;
+            state.playerName = name;
+            state.socket.emit('joinRoom', { roomCode: code, playerName: name });
+        });
+
+        document.getElementById('copyCodeBtn').addEventListener('click', () => {
+            navigator.clipboard.writeText(state.roomCode);
+            const btn = document.getElementById('copyCodeBtn');
+            btn.textContent = '✓ Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        });
+
+        document.getElementById('imposterClueSendBtn').addEventListener('click', () => {
+            const clue = document.getElementById('imposterClueInput').value.trim();
+            if (clue) {
+                state.socket.emit('imposterClue', { clue });
+                document.getElementById('imposterClueInput').value = '';
+            }
+        });
+
+        document.getElementById('charadesEmojiSendBtn').addEventListener('click', () => {
+            const text = document.getElementById('charadesEmojiInput').value.trim();
+            if (text) {
+                state.socket.emit('charadesEmoji', { text });
+                document.getElementById('charadesEmojiInput').value = '';
+            }
+        });
+
+        document.getElementById('charadesGuessSendBtn').addEventListener('click', () => {
+            const guess = document.getElementById('charadesGuessInput').value.trim();
+            if (guess) {
+                state.socket.emit('charadesGuess', { guess });
+                document.getElementById('charadesGuessInput').value = '';
+            }
+        });
+
+        document.getElementById('fakeArtistGuessSendBtn').addEventListener('click', () => {
+            const guess = document.getElementById('fakeArtistGuessInput').value.trim();
+            if (guess) {
+                state.socket.emit('fakeArtistPromptGuess', { guess });
+                document.getElementById('fakeArtistGuessInput').value = '';
+            }
+        });
+
+        document.getElementById('pixelSubmitBtn').addEventListener('click', () => {
+            state.socket.emit('pixelSubmit', { grid: state.pixelGrid });
+            state.pixelSubmitted = true;
+            document.getElementById('pixelSubmitBtn').disabled = true;
+        });
+
+        document.getElementById('nextGameBtn').addEventListener('click', () => {
+            showScreen('waitingScreen');
+            updateGamesGrid();
+        });
+
+        // ==================== ROUNDRECT POLYFILL ==================== //
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.beginPath();
+                this.moveTo(x+r, y);
+                this.arcTo(x+w, y, x+w, y+h, r);
+                this.arcTo(x+w, y+h, x, y+h, r);
+                this.arcTo(x, y+h, x, y, r);
+                this.arcTo(x, y, x+w, y, r);
+                this.closePath();
+                return this;
+            };
+        }
+
+        // ==================== INITIALIZATION ==================== //
+        initSocket();
+    </script>
+</body>
+</html>
